@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>موجة: اتصالات وذكاء</title>
+<meta name="theme-color" content="#1240e0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient teacher, clear and calm, like a good engineering handbook
+   IDEA: a pocket engineering datasheet that turns one page every day
+   PICTURE: a precise hand-drawn-style technical diagram for each idea, large, on a pale zone
+   COLOUR and TYPE: cobalt title strip, white page, black ink, pale blue zones; IBM Plex Sans Arabic
+   LAYOUT: one column app, top strip, content card, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9edff);--mut:light-dark(#4a5170,#9ba5c9);--ac:light-dark(#1240e0,#7d98ff);--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf4,#27315b);--warm:light-dark(#d9480f,#ff8a5c);--card:light-dark(#ffffff,#0f1528);--ok:light-dark(#0b7a3e,#4fd18b);--bad:light-dark(#c62828,#ff7a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow-x:clip}
+a{color:var(--ac)}
+.top{background:#1240e0;color:#fff;padding:14px max(5vw,16px) 16px}
+.top .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.top h1{margin:0;font-size:28px;line-height:1.1;font-weight:700}
+.top p{margin:2px 0 0;font-size:14px;opacity:.88}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:22px 16px 120px}
+.kick{font-size:14px;color:var(--mut);margin:0 0 4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{background:var(--zone);color:var(--ac);border-radius:6px;padding:1px 8px;font-weight:500}
+h2{font-size:clamp(26px,6vw,36px);line-height:1.2;margin:4px 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:22px 0 4px}
+p{margin:0 0 10px}
+.fig{background:var(--zone);border-radius:14px;padding:10px;margin:12px 0 16px}
+.fig svg{display:block;width:100%;height:auto;max-height:340px}
+svg{direction:ltr}svg text{unicode-bidi:plaintext;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;font-size:12px;fill:var(--ink)}
+svg .sm{font-size:10px;fill:var(--mut)}
+.ax{stroke:var(--mut);stroke-width:1;opacity:.6}
+.l1{fill:none;stroke:var(--ac);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.l2{fill:none;stroke:var(--ink);stroke-width:1.3}
+.l3{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.l4{fill:none;stroke:var(--warm);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dash{stroke-dasharray:5 5}
+.fa{fill:var(--ac)}.fw{fill:var(--warm)}.fi{fill:var(--ink)}.fb{fill:var(--card);stroke:var(--ac);stroke-width:1.6}
+.ex{background:var(--zone);border-radius:12px;padding:12px 16px;margin:16px 0}
+.ex b{color:var(--ac);display:block;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:focus-visible,input:focus-visible,.item:focus-visible,.tabs a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+:root:not([data-theme=light]) .btn.pri{color:light-dark(#fff,#0a0d18)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn.done{border-color:var(--ok);color:var(--ok)}
+.grow{flex:1}
+.list{display:grid;gap:10px;margin-top:14px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--card)}
+.item .ic{width:54px;height:38px;background:var(--zone);border-radius:8px;display:grid;place-items:center}
+.item .ic svg{width:50px;height:auto}
+.item .ic svg text{display:none}
+.item b{display:block;font-size:16.5px;line-height:1.4}
+.item span{font-size:14px;color:var(--mut);line-height:1.5;display:block}
+.item i{font-style:normal;font-size:13px;color:var(--ok);white-space:nowrap}
+.meter{height:8px;background:var(--zone);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.meter div{height:100%;background:var(--ac);border-radius:99px}
+.small{font-size:14px;color:var(--mut)}
+.quiz{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:20px 0}
+.quiz h4{margin:0 0 10px;font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{text-align:start;justify-content:flex-start}
+.opt.right{border-color:var(--ok);color:var(--ok);font-weight:700}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.qfb{margin-top:10px;font-size:15px}
+.ask{display:none;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:20px 0;background:var(--card)}
+.has-ai .ask{display:block}
+.ask h4{margin:0 0 8px;font-size:16px}
+.ask form{display:flex;gap:8px;margin-top:10px}
+.ask input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.out{white-space:pre-wrap;margin-top:12px;font-size:16px}
+.out:empty{display:none}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;font-size:15px}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+.arch{display:grid;gap:4px;margin-top:6px}
+.arch button{background:none;border:0;color:var(--ink);font:inherit;font-size:15px;text-align:start;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:40px}
+.arch button small{color:var(--mut)}
+.cf{border:1px dashed var(--ac);border-radius:14px;padding:14px 16px;margin-top:16px}
+.cf:empty{display:none}
+.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;text-decoration:none;color:var(--mut);font-size:13px;min-height:58px}
+.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on{color:var(--ac);font-weight:700}
+@media (prefers-reduced-motion:no-preference){.view{animation:in .28s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+.tabs a{font-size:12.5px}
+#toast{position:fixed;inset-inline:12px;bottom:calc(72px + env(safe-area-inset-bottom));margin:0 auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:6;font-size:15px}
+#toast[hidden]{display:none}#toast a{color:var(--bg);font-weight:700;white-space:nowrap}
+.newl{border:1px dashed var(--ac);border-radius:14px;padding:14px 16px;margin-top:18px}
+.newl h4{margin:0 0 4px;font-size:17px}.newl input{flex:1;min-width:180px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.askp textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chipq{font-size:14px;min-height:40px;border-radius:999px;background:var(--zone);border-color:transparent}
+.lead{font-size:18px;font-weight:500}
+.key{border:2px solid var(--ac);border-radius:12px;padding:12px 16px;margin:16px 0}.key b{color:var(--ac);display:block;font-size:14px}
+textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.seg{display:flex;gap:4px;background:var(--zone);padding:4px;border-radius:12px;margin-bottom:14px}
+.seg a,.seg button{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;border-radius:9px;text-decoration:none;color:var(--ink);min-height:42px;border:0;background:none;font:inherit;font-size:15px;cursor:pointer}
+.seg .on{background:var(--card);color:var(--ac);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.inp{flex:1;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+textarea.inp{width:100%;resize:vertical}
+.badge{display:inline-block;font-size:12.5px;border-radius:6px;padding:2px 8px;white-space:nowrap;font-weight:500}
+.b-yes{background:light-dark(#e3f6ec,#0e2a1b);color:var(--ok)}.b-no{background:light-dark(#fdecec,#2e1414);color:var(--bad)}.b-un{background:var(--zone);color:var(--mut)}
+.pcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.pcard h3{margin:0 0 4px;font-size:17px;line-height:1.45;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--bad);margin:8px 0 0}
+.warnbox{background:light-dark(#fff4e5,#2a1d0c);border-radius:12px;padding:12px 16px;margin:14px 0}.warnbox b{display:block}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.part{background:var(--zone);border-radius:12px;padding:12px 16px;margin:10px 0}.part b{color:var(--ac);display:block}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0}
+.good,.bad{border-radius:12px;padding:12px 16px}.good{background:light-dark(#e8f7ee,#0e2a1b)}.bad{background:light-dark(#fdecec,#2e1414)}
+.good>b{color:var(--ok)}.bad>b{color:var(--bad)}
+ul.cl{margin:6px 0 0;padding-inline-start:22px}ul.cl li{margin:4px 0}
+dl.terms dt{font-weight:700;margin-top:8px}dl.terms dd{margin:0}
+.pdfbox{border:1px dashed var(--line);border-radius:14px;padding:6px 16px 14px;margin-top:20px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--ac);border-top-color:transparent;border-radius:50%;vertical-align:middle;margin-inline-start:6px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.anim{margin:14px 0}.anim svg{display:block;width:100%;height:auto;background:var(--zone);border-radius:14px;max-height:460px}
+.flow{stroke:var(--ac);stroke-width:2.4;stroke-dasharray:6 7;animation:dash 1s linear infinite;opacity:.7}
+@keyframes dash{to{stroke-dashoffset:-13}}
+.nd{cursor:pointer;outline:none}.nd rect{fill:var(--card);stroke:var(--ac);stroke-width:1.8;transition:fill .35s}
+.nd .nb{fill:var(--ac)}.nd .nn{fill:#fff;font-size:11px;font-weight:700}
+.nd.done rect{fill:light-dark(#dfe6ff,#1a2550)}.nd.on rect{fill:var(--ac)}.nd.on text{fill:#fff}.nd.on .nb{fill:var(--warm)}
+.nd:focus-visible rect{stroke-width:3.5}
+.dot{fill:var(--warm)}
+.apanel{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:10px;min-height:130px}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.gear{color:#fff;text-decoration:none;padding:6px 10px}
+select.inp{display:block;width:100%;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div><h1>موجة</h1><p>معلومة يومية في الاتصالات والذكاء الاصطناعي، بشرح بسيط</p></div>
+  <span style="display:flex;gap:8px;align-items:center"><span class="chip" id="streak">أيام متتالية: 1</span><a class="chip gear" href="#settings" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></span>
+</div></header>
+<main id="app"></main>
+<nav class="tabs" aria-label="الأقسام">
+  <a href="#today" data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>اليوم</a>
+  <a href="#telecom" data-tab="lessons"><svg viewBox="0 0 24 24"><path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/></svg>الدروس</a>
+  <a href="#ask" data-tab="ask"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1V12M12 14.5v.1"/></svg>اسألني</a>
+  <a href="#papers" data-tab="papers"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 15.5h7M9 19h4"/></svg>البحوث</a>
+  <a href="#how" data-tab="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>كيف يعمل</a>
+</nav>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const PI=Math.PI;let uid=0;
+const P=(f,a,b,s=2)=>{let d='';for(let x=a;x<=b;x+=s)d+=(x===a?'M':'L')+x+' '+f(x).toFixed(1)+' ';return d};
+const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${o}>${t}</text>`;
+const sinc=u=>u===0?1:Math.sin(PI*u)/(PI*u);
+const mk=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="fa"/></marker></defs>`;
+const D={
+wave(){const f=x=>100-55*Math.sin((x-20)/320*4*PI);return `<line class="ax" x1="20" y1="100" x2="340" y2="100"/><path class="l1" d="${P(f,20,340)}"/><line class="l4" x1="60" y1="100" x2="60" y2="48"/>${tx(60,34,'السعة')}<line class="l2" x1="60" y1="190" x2="220" y2="190"/><line class="l2" x1="60" y1="183" x2="60" y2="197"/><line class="l2" x1="220" y1="183" x2="220" y2="197"/>${tx(140,180,'الطول الموجي λ')}`},
+spectrum(){const g='g'+(++uid);const n=['راديو','مايكروويف','تحت|الحمراء','الضوء|المرئي','فوق|البنفسجية','أشعة|سينية'];let s=`<defs><linearGradient id="${g}"><stop offset="0" stop-color="#e53935"/><stop offset=".25" stop-color="#fb8c00"/><stop offset=".45" stop-color="#fdd835"/><stop offset=".65" stop-color="#43a047"/><stop offset=".82" stop-color="#1e88e5"/><stop offset="1" stop-color="#8e24aa"/></linearGradient></defs><line class="l2" x1="20" y1="44" x2="334" y2="44"/><path class="fi" d="M342 44l-10-5v10z"/>${tx(180,32,'التردد يزداد ← والطول الموجي يقصر')}`;n.forEach((t,i)=>{const x=10+i*57,c=x+27.5;s+=i===3?`<rect x="${x}" y="60" width="55" height="48" rx="4" fill="url(#${g})"/>`:`<rect x="${x}" y="60" width="55" height="48" rx="4" class="fa" fill-opacity="${(.22+i*.14).toFixed(2)}"/>`;const p=t.split('|');s+=tx(c,128,p[0])+(p[1]?tx(c,144,p[1]):'')});return s+tx(94.5,170,'الهاتف والواي فاي','class="sm"')+tx(151.5,188,'الألياف الضوئية','class="sm"')},
+mod(){const m=x=>Math.sin((x-20)/265*3*PI);let ph=0,fm='';for(let x=20;x<=285;x++){ph+=2*PI*(14+8*m(x))/265;fm+=(x===20?'M':'L')+x+' '+(165-16*Math.sin(ph)).toFixed(1)+' '}return `<path class="l4" d="${P(x=>40-16*m(x),20,285,1)}"/><path class="l1" d="${P(x=>100-(1+.6*m(x))*16*Math.sin((x-20)/265*30*PI),20,285,1)}"/><path class="l1" d="${fm}"/><text x="352" y="44" text-anchor="end">الرسالة</text><text x="352" y="100" text-anchor="end">AM</text><text x="352" y="118" text-anchor="end" class="sm">السعة تتغير</text><text x="352" y="162" text-anchor="end">FM</text><text x="352" y="180" text-anchor="end" class="sm">التردد يتغير</text>`},
+antenna(){let s=`<path class="l3" d="M65 185L80 60L95 185M70 145H90M73 115H87M76 88H84"/><circle cx="80" cy="58" r="4" class="fa"/>`;[25,50,75,100].forEach((r,i)=>{const a=40*PI/180;s+=`<path class="l1" opacity="${1-i*.2}" d="M${(80+r*Math.cos(a)).toFixed(1)} ${(58-r*Math.sin(a)).toFixed(1)}A${r} ${r} 0 0 1 ${(80+r*Math.cos(a)).toFixed(1)} ${(58+r*Math.sin(a)).toFixed(1)}"/>`});[14,26].forEach(r=>{s+=`<path class="l1" opacity=".5" d="M${280-r*.77} ${118-r*.64}A${r} ${r} 0 0 0 ${280-r*.77} ${118+r*.64}"/>`});return s+`<rect x="285" y="96" width="34" height="62" rx="6" class="l3"/><line class="l2" x1="296" y1="150" x2="308" y2="150"/>`+tx(80,198,'هوائي الإرسال')+tx(302,180,'المستقبل')},
+fiber(){return `<rect x="20" y="52" width="320" height="96" rx="8" class="fa" fill-opacity=".12"/><rect x="20" y="78" width="320" height="44" class="fa" fill-opacity=".28"/><polyline class="l4" points="20,79 76,121 132,79 188,121 244,79 300,121 340,91"/><line class="l2" x1="70" y1="40" x2="70" y2="52"/>${tx(70,34,'الغلاف')}<line class="l2" x1="270" y1="122" x2="270" y2="164"/>${tx(270,180,'اللب: هنا يسير الضوء')}`},
+cells(){const r=30,d=r*Math.sqrt(3),hex=(cx,cy,c)=>{let p='';for(let k=0;k<6;k++){const a=k*PI/3;p+=(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)+' '}return `<polygon points="${p}" class="fb" ${c?'style="fill:var(--ac);fill-opacity:.2"':''}/><path class="fi" d="M${cx-4} ${cy+6}L${cx} ${cy-6}L${cx+4} ${cy+6}z"/>`};let s=hex(180,100,1);for(let k=0;k<6;k++){const a=(30+60*k)*PI/180;s+=hex(180+d*Math.cos(a),100+d*Math.sin(a))}const x2=180+d*Math.cos(-30*PI/180),y2=100+d*Math.sin(-30*PI/180);return s+`<path class="l4 dash" d="M190 96L${(x2-10).toFixed(1)} ${(y2+6).toFixed(1)}"/><rect x="${(x2-26).toFixed(1)}" y="${(y2+2).toFixed(1)}" width="9" height="15" rx="2" class="fw"/>`+`<text x="350" y="190" text-anchor="end" class="sm">كل خلية لها برج</text>`},
+ofdm(){let s='<line class="ax" x1="20" y1="160" x2="340" y2="160"/>';for(let i=0;i<7;i++){const c=60+40*i;s+=`<path class="${i%2?'l4':'l1'}" d="${P(x=>160-100*sinc((x-c)/40),Math.max(20,c-120),Math.min(340,c+120),1)}"/>`}return s+`<text x="340" y="196" text-anchor="end" class="sm">التردد</text>`+tx(180,40,'موجات فرعية متقاربة لا تشوّش على بعضها')},
+mimo(){const ant=(x,y)=>`<path class="l3" d="M${x} ${y-16}V${y+14}"/><circle cx="${x}" cy="${y-18}" r="5" class="fa"/>`;let s='';[[60,60,'l1'],[60,140,'l4']].forEach(([x,y,c])=>{[60,140].forEach(y2=>{s+=`<line class="${c}" opacity=".75" x1="${x+8}" y1="${y-18}" x2="${300-8}" y2="${y2-18}"/>`})});return s+ant(60,60)+ant(60,140)+ant(300,60)+ant(300,140)+tx(60,186,'المرسل')+tx(300,186,'المستقبل')+tx(180,22,'كل هوائي يستقبل من كل الهوائيات','class="sm"')},
+sat(){return `<circle cx="180" cy="430" r="290" class="fa" fill-opacity=".18"/><path class="l4 dash" d="M74 156L170 56"/><path class="l1 dash" d="M190 56L286 156"/><rect x="170" y="36" width="20" height="20" rx="3" class="fi"/><rect x="128" y="41" width="38" height="10" class="fa"/><rect x="194" y="41" width="38" height="10" class="fa"/><path class="l3" d="M62 166Q70 150 86 156M274 156Q290 150 298 166"/><text x="112" y="100" text-anchor="end">وصلة صاعدة</text><text x="248" y="100" text-anchor="start">وصلة نازلة</text>`+tx(180,182,'الأرض')+tx(180,22,'قمر صناعي','class="sm"')},
+snr(){const n=x=>(Math.sin(x*1.3)+Math.sin(x*2.7+1)+Math.sin(x*5.1+2)+Math.sin(x*7.7+.5))/4*2.2;return `<line class="ax" x1="20" y1="95" x2="170" y2="95"/><line class="ax" x1="190" y1="95" x2="340" y2="95"/><path class="l4" d="${P(x=>95-14*Math.sin((x-20)/150*4*PI)+22*n(x),20,170,1)}"/><path class="l1" d="${P(x=>95-45*Math.sin((x-190)/150*4*PI)+6*n(x),190,340,1)}"/><line class="l2" x1="180" y1="30" x2="180" y2="160" opacity=".3"/>`+tx(95,182,'SNR منخفض: الإشارة غارقة')+tx(265,182,'SNR مرتفع: إشارة واضحة')},
+neuron(){const id='m'+(++uid);let s=mk(id);[50,100,150].forEach((y,i)=>{s+=`<line class="l2" x1="66" y1="${y}" x2="168" y2="${100+(y-100)*.25}"/><circle cx="50" cy="${y}" r="16" class="fb"/>`+tx(50,y+4,'x'+(i+1))});s+=tx(112,64,'w1','class="sm"')+tx(112,95,'w2','class="sm"')+tx(112,142,'w3','class="sm"');return s+`<circle cx="195" cy="100" r="28" class="fb"/>`+tx(195,106,'Σ','style="font-size:20px"')+`<line class="l1" x1="223" y1="100" x2="258" y2="100" marker-end="url(#${id})"/><rect x="262" y="82" width="40" height="36" rx="6" class="fb"/>`+tx(282,105,'f')+`<line class="l1" x1="302" y1="100" x2="336" y2="100" marker-end="url(#${id})"/>`+tx(348,105,'y')+tx(50,20,'المدخلات')+tx(195,150,'المجموع الموزون','class="sm"')+tx(282,136,'التنشيط','class="sm"')},
+nn(){const L=[3,4,4,2],X=[50,140,230,320],Y=(n,i)=>30+(i+.5)*(140/n);let s='';for(let l=0;l<3;l++)for(let i=0;i<L[l];i++)for(let j=0;j<L[l+1];j++)s+=`<line class="l2" opacity=".35" x1="${X[l]}" y1="${Y(L[l],i)}" x2="${X[l+1]}" y2="${Y(L[l+1],j)}"/>`;L.forEach((n,l)=>{for(let i=0;i<n;i++)s+=`<circle cx="${X[l]}" cy="${Y(n,i)}" r="10" class="${l===0||l===3?'fa':'fb'}"/>`});return s+tx(50,194,'الإدخال','class="sm"')+tx(185,194,'طبقات مخفية','class="sm"')+tx(320,194,'الإخراج','class="sm"')},
+tree(){const b=(x,y,w,t,c)=>`<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="7" class="${c||'fb'}"/>`+tx(x,y+4,t,c?'style="fill:#fff"':'');return `<path class="l2" d="M180 45L100 85M180 45L270 85M100 115L55 155M100 115L150 155"/>`+b(180,30,220,'هل في الرسالة رابط مشبوه؟')+b(100,100,140,'هل المرسل مجهول؟')+b(270,100,100,'سليمة','fa')+b(55,170,80,'مزعجة','fw')+b(150,170,80,'سليمة','fa')+tx(128,62,'نعم','class="sm"')+tx(236,62,'لا','class="sm"')+tx(68,138,'نعم','class="sm"')+tx(136,138,'لا','class="sm"')},
+regression(){const nz=[-14,8,-6,12,-10,4,15,-8,6,-12,9,-4,11,-7],ln=x=>165-.38*(x-40);let s='<line class="ax" x1="35" y1="180" x2="340" y2="180"/><line class="ax" x1="35" y1="180" x2="35" y2="28"/>';nz.forEach((v,i)=>{const x=50+i*20,y=ln(x)+v;if(i===3||i===7||i===10)s+=`<line class="l4" x1="${x}" y1="${y}" x2="${x}" y2="${ln(x).toFixed(1)}"/>`;s+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="4.5" class="fi"/>`});return s+`<line class="l1" x1="38" y1="${ln(38)}" x2="335" y2="${ln(335).toFixed(1)}"/><text x="340" y="196" text-anchor="end" class="sm">المساحة</text><text x="40" y="22" text-anchor="start" class="sm">السعر</text><text x="300" y="56" text-anchor="end" class="sm">الخط الأفضل</text>`},
+clusters(){const o=[[-18,-8],[-6,12],[10,-14],[16,6],[-12,18],[4,0],[20,-4],[-22,6]],C=[[90,72,'fa'],[255,66,'fw'],[175,148,'fi']];let s='';C.forEach(([x,y,c])=>{s+=`<circle cx="${x}" cy="${y}" r="38" class="l2 dash" opacity=".5"/>`;o.forEach(([a,b])=>{s+=`<circle cx="${x+a}" cy="${y+b}" r="5" class="${c}"/>`})});return s},
+rl(){const id='m'+(++uid);return mk(id)+`<rect x="30" y="75" width="110" height="52" rx="10" class="fb"/><rect x="220" y="75" width="110" height="52" rx="10" class="fb"/>`+tx(85,99,'العميل')+tx(85,116,'Agent','class="sm"')+tx(275,99,'البيئة')+tx(275,116,'Environment','class="sm"')+`<path class="l1" d="M140 86Q180 30 218 84" marker-end="url(#${id})"/><path class="l4" d="M220 116Q180 172 142 118" marker-end="url(#${id})"/>`+tx(180,48,'الفعل')+tx(180,168,'الحالة + المكافأة')},
+tokens(){const w=['الضوء','ينتقل','عبر'],c=[300,220,140];let s='';w.forEach((t,i)=>{s+=`<rect x="${c[i]-34}" y="24" width="68" height="34" rx="7" class="fb"/>`+tx(c[i],46,t)});s+=`<rect x="26" y="24" width="68" height="34" rx="7" class="l4 dash"/>`+tx(60,46,'؟');[['الألياف',72],['الهواء',18],['الماء',4]].forEach(([t,p],i)=>{const y=112+i*30,bw=p*2.1;s+=`<text x="345" y="${y+4}" text-anchor="end">${t}</text><rect x="${270-bw}" y="${y-8}" width="${bw}" height="14" rx="3" class="${i?'fa':'fw'}" ${i?'fill-opacity=".5"':''}/><text x="${264-bw}" y="${y+4}" text-anchor="end" class="sm">${p}%</text>`});return s+tx(180,88,'احتمال الكلمة التالية','class="sm"')},
+packet(){const pk=(x,y,n)=>`<rect x="${x-9}" y="${y-9}" width="18" height="18" rx="3" class="fw"/>`+tx(x,y+4,n,'style="fill:#fff;font-size:11px"');return `<path class="l2" d="M65 100L166 45M65 100L166 155M194 45L295 100M194 155L295 100"/><rect x="15" y="80" width="50" height="40" rx="6" class="fb"/><rect x="295" y="80" width="50" height="40" rx="6" class="fb"/><circle cx="180" cy="45" r="14" class="fa"/><circle cx="180" cy="155" r="14" class="fa"/>`+tx(180,49,'R','style="fill:#fff"')+tx(180,159,'R','style="fill:#fff"')+pk(115,72,'1')+pk(115,128,'2')+pk(245,72,'3')+tx(40,140,'المرسل')+tx(320,140,'المستلم')+tx(180,104,'كل حزمة قد تسلك طريقًا','class="sm"')},
+bits(){const b='10110010';let d='',s='';for(let i=0;i<8;i++){const x=20+i*40,y=b[i]==='1'?70:140;d+=(i?'L':'M')+x+' '+y+' L'+(x+40)+' '+y+' ';s+=tx(x+20,54,b[i],'style="font-size:15px;font-weight:700"')}return `<line class="ax" x1="20" y1="140" x2="340" y2="140"/><path class="l1" d="${d}"/>`+s+tx(180,176,'كل بت يأخذ فترة زمنية ثابتة','class="sm"')},
+qam(){const g=['00','01','11','10'],lv=[-3,-1,1,3];let s='<line class="ax" x1="70" y1="100" x2="290" y2="100"/><line class="ax" x1="180" y1="16" x2="180" y2="190"/>';lv.forEach((a,i)=>lv.forEach((q,j)=>{const x=180+a*30,y=100-q*24;s+=`<circle cx="${x}" cy="${y}" r="4.5" class="fa"/>`+tx(x,y+15,g[i]+g[j],'class="sm"')}));return s+tx(300,104,'I')+tx(192,22,'Q')},
+sampling(){const f=x=>100-60*Math.sin((x-20)/320*3*PI);let s=`<line class="ax" x1="20" y1="100" x2="340" y2="100"/><path class="l1" opacity=".45" d="${P(f,20,340)}"/>`;for(let x=20;x<=340;x+=20)s+=`<line class="l4" x1="${x}" y1="100" x2="${x}" y2="${f(x).toFixed(1)}"/><circle cx="${x}" cy="${f(x).toFixed(1)}" r="3.5" class="fw"/>`;return s+`<text x="340" y="190" text-anchor="end" class="sm">النقاط = العينات المأخوذة</text>`}
+};
+/* ---------- daily facts ---------- */
+const F=[
+{c:'t',d:'cells',t:'لماذا نقول الجيل الخامس 5G؟',p:'حرف G يعني Generation أي جيل. كل جيل من شبكات الهاتف أضاف قدرة جديدة: الأول للصوت فقط، والثاني للرسائل، والثالث للإنترنت، والرابع للفيديو والسرعة، والخامس لسرعة أعلى وتأخير قليل جدًا وربط عدد هائل من الأجهزة.',ex:'السيارات الذكية والمصانع المؤتمتة تحتاج 5G لأن الثانية الواحدة من التأخير قد تكون خطيرة.'},
+{c:'t',d:'fiber',t:'الضوء محبوس داخل الألياف الضوئية',p:'الليف الضوئي خيط زجاجي له لب في الوسط وغلاف حوله. عندما يضرب الضوء الحد بين اللب والغلاف بزاوية مائلة يرتد كله إلى الداخل، وهذا اسمه الانعكاس الكلي الداخلي. لذلك يسافر الضوء كيلومترات طويلة دون أن يهرب.',ex:'مثل الصوت الذي يرتد بين جدران نفق طويل فيصل إلى نهايته.'},
+{c:'t',d:'bits',t:'البت: أصغر قطعة معلومات',p:'كل ما تراه على هاتفك من صور وأصوات ورسائل يتحول في النهاية إلى سلسلة من 0 و1. كل رقم منها يسمى بت، وكل 8 بتات تسمى بايت.',ex:'سرعة 100 ميغابت في الثانية تعني إرسال 100 مليون صفر وواحد كل ثانية، أي نحو 12.5 ميغابايت.'},
+{c:'t',d:'wave',t:'ماذا يعني هيرتز؟',p:'الهيرتز هو عدد المرات التي تهتز فيها الموجة في الثانية الواحدة. 1 ميغاهيرتز يعني مليون اهتزازة في الثانية، و1 غيغاهيرتز يعني مليار اهتزازة.',ex:'محطة راديو على 100 MHz تهتز موجتها 100 مليون مرة في الثانية.'},
+{c:'t',d:'spectrum',t:'الواي فاي له أكثر من حزمة تردد',p:'الواي فاي يعمل على حزمة 2.4 غيغاهيرتز وحزمة 5 غيغاهيرتز، والأجيال الحديثة أضافت 6 غيغاهيرتز. الحزمة المنخفضة تصل أبعد وتخترق الجدران أفضل، والحزمة الأعلى أسرع لكن مداها أقصر.',ex:'إذا كانت غرفتك بعيدة عن الراوتر فقد تكون شبكة 2.4 أثبت لك، وإذا كنت قريبًا فشبكة 5 أسرع.'},
+{c:'t',d:'antenna',t:'طول الهوائي يعتمد على التردد',p:'الهوائي يعمل أفضل عندما يكون طوله جزءًا من الطول الموجي، غالبًا نصفه أو ربعه. والطول الموجي يساوي سرعة الضوء مقسومة على التردد، فكلما ارتفع التردد صغر الهوائي.',ex:'عند 900 ميغاهيرتز الطول الموجي نحو 33 سم، وعند 2.4 غيغاهيرتز نحو 12.5 سم فقط، لذلك هوائيات الواي فاي قصيرة.'},
+{c:'t',d:'sat',t:'رحلة الإشارة إلى القمر الثابت',p:'القمر الصناعي الثابت يدور على ارتفاع نحو 35,786 كم فوق خط الاستواء، ويدور مع الأرض فيبدو ثابتًا في السماء. الإشارة تحتاج قرابة ربع ثانية لتصعد إليه وتنزل مرة أخرى.',ex:'لهذا تلاحظ تأخيرًا صغيرًا عندما يتحدث مراسل في نشرة الأخبار عبر الأقمار.'},
+{c:'t',d:'snr',t:'نظرية شانون: سقف السرعة',p:'كلود شانون أثبت عام 1948 أن لكل قناة اتصال سرعة قصوى لا يمكن تجاوزها، وتعتمد على شيئين: عرض الحزمة، ونسبة الإشارة إلى الضوضاء. الصيغة: C = B log₂(1 + SNR).',ex:'لهذا تبحث الشركات دائمًا عن ترددات إضافية (عرض حزمة أكبر) لتزيد سرعة الإنترنت.'},
+{c:'t',d:'packet',t:'الإنترنت يقطّع بياناتك إلى حزم',p:'عندما ترسل صورة لا تسافر كقطعة واحدة، بل تُقسم إلى حزم صغيرة، على كل حزمة عنوان المرسل والمستلم ورقمها. قد تسلك الحزم طرقًا مختلفة، ثم يعيد جهاز المستلم ترتيبها.',ex:'مثل إرسال كتاب في عدة طرود مرقمة، ثم ترتيبها عند الوصول.'},
+{c:'t',d:'mod',t:'لماذا صوت إذاعات FM أنقى؟',p:'في AM نضع الرسالة في ارتفاع الموجة، وفي FM نضعها في سرعة اهتزازها. أغلب الضوضاء تغير ارتفاع الموجة، لذلك يتأثر AM أكثر، بينما يحافظ FM على صوت أنقى.',ex:'عند المرور تحت أسلاك الكهرباء يتشوش راديو AM بوضوح أكثر من FM.'},
+{c:'a',d:'neuron',t:'الخلية العصبية الاصطناعية بسيطة جدًا',p:'هي عملية حسابية صغيرة: تأخذ أرقامًا، تضرب كل رقم في وزن يمثل أهميته، تجمع النتائج، ثم تقرر قوة الإخراج. قوة الذكاء الاصطناعي تأتي من ربط ملايين منها معًا.',ex:'قرار شراء هاتف: السعر مهم جدًا (وزن كبير)، اللون أقل أهمية (وزن صغير).'},
+{c:'a',d:'regression',t:'تعلّم الآلة يتعلم من الأمثلة',p:'في البرمجة العادية نكتب القواعد بأنفسنا. في تعلم الآلة نعطي الحاسوب أمثلة مع إجاباتها، وهو يستنتج القاعدة بنفسه.',ex:'بدل كتابة قواعد لمعرفة القطط في الصور، نعطيه آلاف الصور المسماة فيتعلم الفرق.'},
+{c:'a',d:'clusters',t:'التجميع: ترتيب بلا معلّم',p:'أحيانًا لا نملك إجابات جاهزة. خوارزميات التجميع مثل K-Means تنظر إلى البيانات وتضع المتشابه منها في مجموعة واحدة دون أن نخبرها ما هي المجموعات.',ex:'شركة اتصالات تكتشف مجموعات من المشتركين: محبو الفيديو، المتصلون كثيرًا، قليلو الاستخدام.'},
+{c:'a',d:'tokens',t:'النموذج اللغوي يتوقع الكلمة التالية',p:'النماذج اللغوية مثل Gemini و Claude تدربت على توقع الجزء التالي من النص. تكرار هذا التوقع مرة بعد مرة يكوّن جملًا وفقرات كاملة.',ex:'إذا كتبت الضوء ينتقل عبر... فالكلمة الأكثر احتمالًا هي الألياف.'},
+{c:'a',d:'rl',t:'التعلم المعزز: مكافأة وعقاب',p:'في التعلم المعزز لا نعطي النموذج الإجابة، بل نعطيه مكافأة عندما يحسن وعقوبة عندما يخطئ. بالتجربة المتكررة يتعلم الاستراتيجية الأفضل.',ex:'هكذا تعلم برنامج AlphaGo لعب لعبة Go حتى هزم أبطال العالم.'},
+{c:'t',d:'fiber',t:'الإنترنت يعبر المحيطات بكابلات',p:'رغم وجود الأقمار الصناعية، فإن الغالبية العظمى من بيانات الإنترنت بين القارات تمر عبر كابلات ألياف ضوئية ممدودة في قاع البحار والمحيطات.',ex:'رسالتك إلى صديق في أوروبا تمر غالبًا عبر كابل تحت البحر، لا عبر قمر صناعي.'},
+{c:'t',d:'',t:'الديسيبل: لغة المهندسين للقوة',p:'الديسيبل dB مقياس لوغاريتمي يسهل التعامل مع أرقام كبيرة جدًا وصغيرة جدًا. زيادة 3 dB تعني تقريبًا مضاعفة القدرة، وزيادة 10 dB تعني عشرة أضعاف.',ex:'إشارة هاتفك تقاس بوحدة dBm: قيمة -70 أقوى بكثير من -110.'},
+{c:'t',d:'mimo',t:'عدة هوائيات تعني سرعة أكبر',p:'تقنية MIMO تستخدم عدة هوائيات للإرسال والاستقبال، فترسل عدة تدفقات بيانات في الوقت نفسه وعلى التردد نفسه، والمستقبل يفصلها بذكاء.',ex:'راوتر مكتوب عليه 4×4 يمكنه نظريًا إرسال 4 تدفقات بيانات معًا.'},
+{c:'t',d:'ofdm',t:'OFDM: مئات الموجات بدل موجة واحدة',p:'بدل إرسال البيانات بسرعة كبيرة على موجة واحدة، نوزعها على مئات الموجات الفرعية البطيئة المتجاورة. هذا يجعل الإشارة تقاوم الانعكاسات عن المباني.',ex:'هذه التقنية في قلب 4G و5G والواي فاي.'},
+{c:'t',d:'snr',t:'حتى الحرارة تصنع ضوضاء',p:'الإلكترونات في أي مقاومة تتحرك عشوائيًا بسبب الحرارة، فتولد ضوضاء تسمى الضوضاء الحرارية. عند درجة حرارة الغرفة قيمتها نحو -174 dBm لكل هيرتز.',ex:'لهذا تُبرّد بعض مستقبلات الفضاء والفلك إلى درجات منخفضة جدًا لتلتقط إشارات ضعيفة.'},
+{c:'t',d:'cells',t:'التأخير مهم مثل السرعة',p:'السرعة هي كمية البيانات في الثانية، أما التأخير (Latency) فهو الوقت الذي تحتاجه أول قطعة بيانات للوصول. شبكات 5G تستهدف تأخيرًا يقارب 1 ملي ثانية في التطبيقات الحرجة.',ex:'في الألعاب الإلكترونية والجراحة عن بعد، التأخير الصغير أهم من السرعة الكبيرة.'},
+{c:'t',d:'sat',t:'GPS يحتاج أربعة أقمار',p:'جهازك يقيس الزمن الذي استغرقته إشارة كل قمر للوصول، فيعرف بعده عنه. ثلاثة أقمار تحدد الموقع، والرابع يصحح خطأ ساعة جهازك.',ex:'لذلك يتأخر تحديد الموقع قليلًا عندما تكون بين مبانٍ عالية تحجب السماء.'},
+{c:'a',d:'tree',t:'شجرة القرار: أسئلة نعم ولا',p:'شجرة القرار نموذج يسأل أسئلة متتالية بنعم أو لا حتى يصل إلى قرار. سهلة الفهم لأن كل خطوة فيها واضحة للإنسان.',ex:'فلتر الرسائل المزعجة البسيط: هل فيها رابط مشبوه؟ هل المرسل مجهول؟'},
+{c:'a',d:'regression',t:'الحفظ ليس فهمًا: مشكلة Overfitting',p:'إذا حفظ النموذج أمثلة التدريب بكل تفاصيلها وأخطائها، ينجح عليها ويفشل مع البيانات الجديدة. هذا يسمى الإفراط في التدريب، والحل بيانات أكثر ونموذج أبسط واختبار على بيانات منفصلة.',ex:'مثل طالب يحفظ أسئلة السنوات السابقة ثم يرتبك عند سؤال جديد.'},
+{c:'a',d:'nn',t:'التعلم العميق = طبقات كثيرة',p:'كلمة عميق تعني أن الشبكة العصبية فيها طبقات مخفية كثيرة. كل طبقة تتعلم شيئًا أعقد من التي قبلها.',ex:'في التعرف على الوجوه: الطبقة الأولى ترى الحواف، والتالية العيون والأنف، والأخيرة الوجه كاملًا.'},
+{c:'t',d:'cells',t:'التسليم: كيف لا تنقطع مكالمتك؟',p:'عندما تتحرك بالسيارة تضعف إشارة البرج القريب وتقوى إشارة برج آخر. الشبكة تنقل مكالمتك إلى البرج الجديد في جزء من الثانية، وهذا اسمه Handover.',ex:'قد تمر على عشرات الأبراج في رحلة بين مدينتين دون أن تشعر.'},
+{c:'t',d:'spectrum',t:'الموجات المليمترية في 5G',p:'بعض شبكات 5G تستخدم ترددات عالية جدًا (أكثر من 24 غيغاهيرتز) طولها الموجي بالمليمترات. تعطي سرعات هائلة، لكن الجدران وحتى الأوراق والمطر تضعفها.',ex:'لذلك تُستخدم في الملاعب والشوارع المزدحمة مع خلايا صغيرة متقاربة.'},
+{c:'t',d:'qam',t:'QAM: كل نقطة تحمل عدة بتات',p:'في التضمين QAM نغير سعة الموجة وطورها معًا، فيصبح عندنا خريطة نقاط، كل نقطة تمثل مجموعة بتات. في 16-QAM كل رمز يحمل 4 بتات، وفي 256-QAM يحمل 8 بتات.',ex:'عندما تكون إشارتك قوية يستخدم هاتفك QAM أعلى فتزيد السرعة تلقائيًا.'},
+{c:'t',d:'sampling',t:'قاعدة نايكويست لأخذ العينات',p:'لتحويل إشارة تماثلية إلى رقمية نأخذ منها عينات. يجب أن يكون معدل العينات ضعف أعلى تردد في الإشارة على الأقل، وإلا يحدث تشويه.',ex:'الأذن تسمع حتى نحو 20 كيلوهيرتز، لذلك الصوت الرقمي في الأقراص المدمجة يؤخذ 44,100 عينة في الثانية.'},
+{c:'a',d:'nn',t:'الذكاء الاصطناعي يدير شبكات الاتصالات',p:'شركات الاتصالات تستخدم تعلم الآلة لتتوقع الازدحام قبل حدوثه، وتطفئ أجزاء من الأبراج ليلًا لتوفير الطاقة، وتكتشف الأعطال مبكرًا.',ex:'برج قرب ملعب يحصل على موارد إضافية تلقائيًا قبل المباراة.'}
+];
+
+/* ---------- telecom lessons ---------- */
+const T=[
+{id:'signal',d:'wave',t:'الإشارة والتردد',s:'أساس كل اتصال: الموجة وخصائصها',sec:[['ما هي الإشارة؟','كل معلومة نرسلها (صوت، صورة، نص) تتحول إلى إشارة: كمية تتغير مع الزمن، مثل جهد كهربائي في سلك أو موجة راديو في الهواء.'],['التردد','هو عدد المرات التي تتكرر فيها الموجة في الثانية، ويقاس بالهيرتز Hz. الكيلوهيرتز ألف، والميغاهيرتز مليون، والغيغاهيرتز مليار.'],['السعة والطول الموجي','السعة هي ارتفاع الموجة وتعبر عن قوتها. الطول الموجي λ هو المسافة بين قمتين متتاليتين. والعلاقة بينهما وبين التردد: λ = c ÷ f، حيث c سرعة الضوء (300,000 كم في الثانية).']],ex:'محطة راديو على 100 MHz: الطول الموجي = 300,000,000 ÷ 100,000,000 = 3 أمتار.',q:{q:'إذا زاد التردد، ماذا يحدث للطول الموجي؟',o:['يقل','يزداد','لا يتغير'],a:0,w:'لأن حاصل ضربهما ثابت ويساوي سرعة الضوء.'}},
+{id:'spectrum',d:'spectrum',t:'الطيف الكهرومغناطيسي',s:'عائلة الموجات من الراديو إلى الضوء',sec:[['عائلة واحدة','موجات الراديو والضوء والأشعة السينية كلها موجات كهرومغناطيسية تسير بسرعة الضوء، والفرق الوحيد بينها هو التردد.'],['ماذا تستخدم الاتصالات؟','الهاتف والواي فاي والأقمار تستخدم موجات الراديو والمايكروويف، والألياف الضوئية تستخدم ضوءًا تحت الأحمر لا تراه العين.'],['مورد محدود','الطيف لا يمكن صنع المزيد منه، لذلك تنظمه الدول وتمنح أو تبيع حزم الترددات لشركات الاتصالات.'],['قاعدة ذهبية','التردد المنخفض يقطع مسافة أطول ويخترق الجدران أفضل، والتردد العالي يحمل بيانات أكثر لكن مداه أقصر.']],ex:'شبكة على 800 MHz تغطي قرى بعيدة ببرج واحد، بينما 5G على ترددات عالية تحتاج أبراجًا متقاربة لكنها أسرع بكثير.',q:{q:'أي التالي يستطيع حمل بيانات أكثر عادة؟',o:['التردد المنخفض','التردد العالي','لا فرق بينهما'],a:1,w:'التردد العالي يتيح عرض حزمة أكبر، وعرض الحزمة يحدد كمية البيانات.'}},
+{id:'modulation',d:'mod',t:'التضمين (Modulation)',s:'كيف نحمّل الرسالة على موجة حاملة',sec:[['المشكلة','صوتك تردده منخفض ولا يستطيع السفر بعيدًا في الهواء وحده، ويحتاج هوائيًا طوله كيلومترات. الحل أن نحمّله على موجة عالية التردد تسمى الموجة الحاملة.'],['AM: تضمين السعة','نغير ارتفاع الموجة الحاملة حسب الرسالة. بسيط ورخيص، لكنه يتأثر بالضوضاء.'],['FM: تضمين التردد','نغير سرعة اهتزاز الحاملة حسب الرسالة. صوته أنقى لأن الضوضاء تؤثر في السعة أكثر من التردد.'],['التضمين الرقمي','في الأنظمة الحديثة نغير السعة والطور معًا (QAM) فيحمل كل رمز عدة بتات، مثل 64-QAM الذي يحمل 6 بتات في كل رمز.']],ex:'التضمين مثل وضع رسالتك في سيارة سريعة تسير على طريق محدد، بدل أن ترسلها مشيًا.',q:{q:'في تضمين FM، ما الذي يتغير في الموجة الحاملة؟',o:['السعة','التردد','لا شيء'],a:1,w:'FM اختصار Frequency Modulation أي تضمين التردد.'}},
+{id:'antenna',d:'antenna',t:'الهوائيات',s:'البوابة بين الدائرة والهواء',sec:[['ماذا يفعل الهوائي؟','عند الإرسال يحول التيار الكهربائي إلى موجة في الهواء، وعند الاستقبال يحول الموجة إلى تيار صغير.'],['الطول مهم','الهوائي ثنائي القطب Dipole طوله نحو نصف الطول الموجي، وهوائي المونوبول نحو الربع. لذلك كلما ارتفع التردد صغر الهوائي.'],['الكسب والاتجاهية','بعض الهوائيات ترسل في كل الاتجاهات، وبعضها يركز الطاقة في اتجاه واحد مثل الطبق اللاقط فيصل أبعد. هذا التركيز يسمى الكسب ويقاس بـ dBi.'],['هوائيات ذكية','أبراج 5G تستخدم مصفوفات من عشرات الهوائيات الصغيرة توجه الحزمة نحو المستخدم مباشرة، وتسمى Beamforming.']],ex:'عند 2.4 GHz الطول الموجي 12.5 سم، فنصفه نحو 6 سم، لذلك هوائيات الراوتر قصيرة.',q:{q:'هوائي Dipole طوله تقريبًا:',o:['ضعف الطول الموجي','نصف الطول الموجي','متر واحد دائمًا'],a:1,w:'λ/2 هو الطول الذي يجعل الهوائي في حالة رنين مع الموجة.'}},
+{id:'fiber',d:'fiber',t:'الألياف الضوئية',s:'نقل البيانات بالضوء داخل الزجاج',sec:[['الفكرة','خيط زجاجي أرفع من شعرة الإنسان ينقل البيانات كنبضات ضوئية. بأبسط صورة: ضوء يعني 1، ولا ضوء يعني 0.'],['لماذا لا يهرب الضوء؟','الليف لب في الوسط وغلاف حوله معامل انكساره أقل. الضوء الذي يضرب الحد بزاوية مائلة يرتد كله للداخل، وهذا هو الانعكاس الكلي الداخلي.'],['المزايا','سعة هائلة، وفقد قليل جدًا على مسافات طويلة، ولا يتأثر بالتداخل الكهرومغناطيسي ولا بالبرق.'],['النوعان','أحادي النمط Single-mode للمسافات الطويلة بين المدن والقارات، ومتعدد الأنماط Multi-mode للمسافات القصيرة داخل المباني ومراكز البيانات.']],ex:'خدمة FTTH تعني إيصال الألياف حتى بيتك مباشرة بدل الأسلاك النحاسية.',q:{q:'لماذا يبقى الضوء داخل لب الليف؟',o:['بسبب الانعكاس الكلي الداخلي','لأن الزجاج أسود من الخارج','بسبب المغناطيس'],a:0,w:'معامل انكسار الغلاف أقل من اللب فيرتد الضوء إلى الداخل.'}},
+{id:'cellular',d:'cells',t:'الشبكات الخلوية من 1G إلى 5G',s:'الخلايا والأبراج وتطور الأجيال',sec:[['لماذا خلوية؟','نقسم المنطقة إلى خلايا صغيرة لكل منها برج، ونعيد استخدام الترددات نفسها في خلايا متباعدة، فنخدم ملايين المستخدمين بطيف محدود.'],['الأجيال','1G صوت تماثلي. 2G صوت رقمي ورسائل SMS. 3G إنترنت على الهاتف. 4G إنترنت عريض وفيديو بجودة عالية. 5G سرعة أعلى وتأخير قليل جدًا وعدد ضخم من الأجهزة المتصلة.'],['التسليم Handover','عندما تتحرك تنتقل مكالمتك من برج إلى آخر دون انقطاع، والشبكة تقرر ذلك حسب قوة الإشارة.']],ex:'في ملعب مزدحم تضيف الشركات خلايا صغيرة إضافية لتتحمل آلاف المستخدمين في مكان واحد.',q:{q:'أي جيل أدخل الرسائل القصيرة SMS؟',o:['1G','2G','4G'],a:1,w:'2G كان أول جيل رقمي، ومعه ظهرت الرسائل القصيرة.'}},
+{id:'ofdm',d:'ofdm',t:'تقنية OFDM',s:'قلب 4G و5G والواي فاي',sec:[['الفكرة','بدل إرسال البيانات على موجة واحدة سريعة جدًا، نقسمها على مئات الموجات الفرعية البطيئة التي تُرسل في الوقت نفسه.'],['معنى متعامدة','الموجات الفرعية مرتبة بدقة بحيث يكون كل منها في الصفر عند قمة جارتها، فلا تشوش على بعضها رغم تداخلها، ولا نهدر الطيف.'],['الفائدة الكبرى','الإشارة تنعكس عن المباني وتصل بنسخ متأخرة (Multipath). لأن كل موجة فرعية بطيئة، لا يفسدها هذا التأخير الصغير.'],['أين نجدها؟','في 4G و5G والواي فاي والبث التلفزيوني الرقمي.']],ex:'مثل نقل البضائع بمئة شاحنة صغيرة على طرق متوازية بدل شاحنة عملاقة واحدة قد تتعطل.',q:{q:'أين تُستخدم OFDM؟',o:['في 4G و5G والواي فاي','في راديو AM فقط','لا تستخدم حاليًا'],a:0,w:'هي أساس طبقة الإرسال في معظم الأنظمة اللاسلكية الحديثة.'}},
+{id:'shannon',d:'snr',t:'الضوضاء ونظرية شانون',s:'لماذا للسرعة حد أقصى؟',sec:[['الضوضاء','إشارات عشوائية غير مرغوبة تضاف إلى إشارتنا، مصدرها الحرارة والأجهزة الإلكترونية والتداخل من أنظمة أخرى.'],['نسبة الإشارة إلى الضوضاء SNR','قدرة الإشارة مقسومة على قدرة الضوضاء، وتقاس عادة بالديسيبل. كلما زادت كان الاستقبال أوضح.'],['قانون شانون','C = B · log₂(1 + SNR). السعة القصوى C تعتمد على عرض الحزمة B ونسبة الإشارة إلى الضوضاء.'],['كيف نزيد السرعة؟','بعرض حزمة أكبر، أو بإشارة أنقى، أو بعدة مسارات متوازية مثل MIMO.']],ex:'قناة عرضها 20 MHz ونسبة SNR تساوي 1000 (أي 30 dB): السعة ≈ 20 مليون × 10 ≈ 200 ميغابت في الثانية.',q:{q:'ماذا يحدث للسعة إذا ضاعفنا عرض الحزمة B مع ثبات SNR؟',o:['تتضاعف','تقل','لا تتغير'],a:0,w:'السعة تتناسب طرديًا مع B في قانون شانون.'}},
+{id:'mimo',d:'mimo',t:'تقنية MIMO',s:'عدة هوائيات لسرعة أكبر',sec:[['المعنى','MIMO تعني مدخلات متعددة ومخرجات متعددة، أي عدة هوائيات للإرسال وعدة هوائيات للاستقبال.'],['كيف تعمل؟','الإشارات تصل إلى كل هوائي بمسارات مختلفة قليلًا. المستقبل الذكي يستغل هذا الاختلاف لفصل عدة تدفقات بيانات أُرسلت في الوقت والتردد نفسه.'],['النتيجة','سرعة تتضاعف تقريبًا مع عدد التدفقات، أو اتصال أكثر ثباتًا عند ضعف الإشارة.'],['Massive MIMO','أبراج 5G تستخدم 64 هوائيًا أو أكثر لخدمة عدة مستخدمين في الوقت نفسه.']],ex:'الراوتر المكتوب عليه 4×4 MIMO فيه 4 هوائيات إرسال و4 استقبال.',q:{q:'2×2 MIMO تعني:',o:['هوائيان للإرسال وهوائيان للاستقبال','جهازان فقط','سرعة 2 ميغابت'],a:0,w:'الرقم الأول للإرسال والثاني للاستقبال.'}},
+{id:'satellite',d:'sat',t:'اتصالات الأقمار الصناعية',s:'المدارات والوصلات والتأخير',sec:[['محطة تكرار في السماء','القمر يستقبل الإشارة من الأرض عبر الوصلة الصاعدة، ويضخمها ويعيد إرسالها إلى منطقة أخرى عبر الوصلة النازلة.'],['المدار الثابت GEO','على ارتفاع نحو 35,786 كم يدور مع الأرض فيبدو ثابتًا. مناسب للبث التلفزيوني، لكن التأخير فيه نحو ربع ثانية.'],['المدارات المنخفضة LEO','على ارتفاع مئات الكيلومترات، تأخيرها قليل، لكنها تحتاج آلاف الأقمار لتغطية مستمرة مثل شبكة Starlink.'],['GPS','أقمار في مدار متوسط، ويحتاج جهازك إشارات 4 أقمار على الأقل لتحديد موقعه.']],ex:'الطبق اللاقط على سطح بيتك موجه نحو قمر ثابت، لذلك لا يحتاج أن يتحرك.',q:{q:'أي مدار يكون التأخير فيه أقل؟',o:['GEO الثابت','LEO المنخفض','لا فرق'],a:1,w:'المسافة أقصر بكثير، فتصل الإشارة أسرع.'}}
+];
+
+/* ---------- AI lessons ---------- */
+const A=[
+{id:'intro',d:'nn',t:'ما هو الذكاء الاصطناعي؟',s:'المظلة الكبيرة وما تحتها',sec:[['التعريف','برامج تؤدي مهام تحتاج عادة إلى ذكاء بشري: فهم الكلام، التعرف على الصور، اتخاذ القرار، الترجمة.'],['الدوائر الثلاث','الذكاء الاصطناعي هو المظلة الكبيرة، وتعلم الآلة جزء منه، والتعلم العميق جزء من تعلم الآلة.'],['الفرق عن البرمجة العادية','البرمجة التقليدية: قواعد + بيانات = إجابات. تعلم الآلة: بيانات + إجابات = قواعد يكتشفها الحاسوب بنفسه.']],ex:'فلتر الرسائل المزعجة في بريدك تعلم من ملايين الرسائل التي علّمها الناس كمزعجة.',q:{q:'التعلم العميق جزء من:',o:['تعلم الآلة','الشبكات الخلوية','قواعد البيانات'],a:0,w:'التعلم العميق نوع من تعلم الآلة يستخدم شبكات عصبية بطبقات كثيرة.'}},
+{id:'ml',d:'regression',t:'تعلّم الآلة: الفكرة الأساسية',s:'كيف يتعلم الحاسوب من الأمثلة',sec:[['الفكرة','نعطي الحاسوب أمثلة كثيرة، فيبحث عن نمط يربط المدخلات بالمخرجات.'],['المراحل','جمع البيانات وتنظيفها ← التدريب ← الاختبار على بيانات جديدة ← الاستخدام الفعلي.'],['النموذج','هو الصيغة الرياضية التي تعلمها الحاسوب، قد تكون خطًا مستقيمًا بسيطًا أو شبكة عصبية ضخمة.'],['المقياس الحقيقي','المهم أن ينجح النموذج على بيانات لم يرها من قبل، وليس فقط على أمثلة التدريب.']],ex:'نموذج يتوقع هل سيترك المشترك شركة الاتصالات، اعتمادًا على استخدامه وشكاواه السابقة.',q:{q:'لماذا نختبر النموذج على بيانات جديدة؟',o:['لنعرف هل تعلم النمط فعلًا','لنجعله أبطأ','لا داعي لذلك'],a:0,w:'النجاح على بيانات التدريب فقط قد يعني الحفظ لا الفهم.'}},
+{id:'types',d:'clusters',t:'المراقب وغير المراقب',s:'أنواع التعلم حسب وجود الإجابات',sec:[['التعلم المراقب','كل مثال معه الإجابة الصحيحة. نوعاه: التصنيف (مزعج أم سليم؟) والانحدار (توقع رقم مثل السعر).'],['التعلم غير المراقب','بيانات بلا إجابات، والنموذج يكتشف البنية بنفسه، مثل تجميع المتشابه في مجموعات.'],['التعلم الذاتي','النموذج يصنع أسئلته من البيانات نفسها، مثل إخفاء كلمة في جملة وتوقعها. هكذا تبدأ النماذج اللغوية الكبيرة تدريبها.']],ex:'شركة اتصالات تقسم مشتركيها إلى مجموعات حسب سلوك الاستخدام دون أن تحدد المجموعات مسبقًا.',q:{q:'التجميع Clustering مثال على:',o:['التعلم المراقب','التعلم غير المراقب','البرمجة التقليدية'],a:1,w:'لأنه يعمل بلا إجابات أو تسميات جاهزة.'}},
+{id:'linear',d:'regression',t:'الانحدار الخطي',s:'أبسط نموذج: خط مستقيم',sec:[['الفكرة','نرسم أفضل خط مستقيم يمر قرب النقاط: y = w·x + b.'],['ماذا نتعلم؟','w هو الميل و b نقطة التقاطع. التدريب يعني إيجاد أفضل قيمتين لهما.'],['قياس الخطأ','نحسب الفرق بين التوقع والحقيقة لكل نقطة (الخطوط البرتقالية في الرسم)، ونأخذ متوسط مربعاتها MSE، ونحاول تقليله.'],['النزول التدريجي','Gradient Descent: نعدل w و b خطوة صغيرة في الاتجاه الذي يقلل الخطأ، ونكرر آلاف المرات حتى نصل إلى أقل خطأ.']],ex:'توقع سعر البيت من مساحته، أو توقع قوة الإشارة من البعد عن البرج.',q:{q:'ما الذي نحاول تقليله أثناء التدريب؟',o:['عدد النقاط','الخطأ بين التوقع والحقيقة','طول الخط'],a:1,w:'هدف التدريب دائمًا تقليل دالة الخطأ.'}},
+{id:'tree',d:'tree',t:'شجرة القرار',s:'نموذج يسأل أسئلة متتالية',sec:[['الفكرة','سلسلة أسئلة بنعم أو لا، كل سؤال يقسم البيانات إلى قسمين حتى نصل إلى قرار نهائي.'],['كيف تُبنى؟','الحاسوب يختار تلقائيًا في كل خطوة السؤال الذي يفصل الفئات أوضح فصل.'],['المزايا','سهلة الفهم والتفسير، ويمكنك أن تتبع سبب القرار خطوة خطوة.'],['الغابة العشوائية','تجمع مئات الأشجار المختلفة وتأخذ رأي الأغلبية، فتصبح أدق وأكثر ثباتًا من شجرة واحدة.']],ex:'بنك يقرر الموافقة على قرض: هل الدخل ثابت؟ هل عليه ديون؟ هل له سجل جيد؟',q:{q:'الغابة العشوائية هي:',o:['شجرة واحدة كبيرة جدًا','مجموعة أشجار تصوّت على القرار','شبكة عصبية'],a:1,w:'تجميع آراء أشجار كثيرة يقلل الأخطاء.'}},
+{id:'neuron',d:'neuron',t:'الخلية العصبية الاصطناعية',s:'الوحدة الأساسية للشبكات العصبية',sec:[['المدخلات والأوزان','تستقبل عدة أرقام، وتضرب كل رقم في وزن يعبر عن أهميته.'],['الجمع','تجمع النتائج وتضيف رقمًا يسمى الانحياز bias.'],['دالة التنشيط','تمرر المجموع على دالة مثل ReLU التي تقول: إذا كان سالبًا أخرج صفرًا، وإلا أخرجه كما هو.'],['التعلم','تعلم الخلية يعني تعديل الأوزان حتى تصبح إجاباتها صحيحة.']],ex:'قرار الخروج للنزهة: الجو جميل (وزن كبير)، عندي وقت (وزن كبير)، الصديق متاح (وزن متوسط).',q:{q:'ما الذي يتغير أثناء تعلم الخلية العصبية؟',o:['المدخلات','الأوزان','عدد الخلايا'],a:1,w:'المدخلات تأتي من البيانات، أما الأوزان فهي ما يتعلمه النموذج.'}},
+{id:'deep',d:'nn',t:'الشبكات العصبية والتعلم العميق',s:'طبقات فوق طبقات',sec:[['البنية','نربط خلايا كثيرة في طبقات: طبقة إدخال، ثم طبقات مخفية، ثم طبقة إخراج. عميق تعني طبقات مخفية كثيرة.'],['كل طبقة تتعلم مستوى','في الصور: الطبقات الأولى ترى الحواف، والتالية الأشكال، والأخيرة الأشياء الكاملة كالوجوه.'],['الانتشار العكسي','Backpropagation: نحسب الخطأ عند الإخراج ثم نرجعه للخلف طبقة طبقة لنعرف كم نعدل كل وزن.'],['ماذا تحتاج؟','بيانات كثيرة جدًا، ومعالجات رسومية GPU قوية للحساب.']],ex:'التعرف على الكلام في هاتفك، وترجمة النصوص، وتشخيص الصور الطبية.',q:{q:'كلمة عميق في التعلم العميق تعني:',o:['طبقات مخفية كثيرة','بيانات سرية','تدريب تحت الماء'],a:0,w:'العمق هو عدد الطبقات في الشبكة.'}},
+{id:'rl',d:'rl',t:'التعلم المعزز',s:'التعلم بالتجربة والمكافأة',sec:[['العناصر','عميل Agent يتفاعل مع بيئة: يرى الحالة، يختار فعلًا، ثم يحصل على مكافأة أو عقوبة.'],['الهدف','تعظيم مجموع المكافآت على المدى البعيد، لا المكافأة الفورية فقط.'],['التعلم','بالتجربة والخطأ: في البداية يجرب عشوائيًا، ثم يكرر ما نجح ويتجنب ما فشل.']],ex:'AlphaGo تعلم لعبة Go بهذه الطريقة. وفي الاتصالات يُستخدم لضبط قدرة الإرسال وتوزيع الموارد على المستخدمين تلقائيًا.',q:{q:'ما الذي يوجه التعلم المعزز؟',o:['الإجابات الصحيحة الجاهزة','المكافأة والعقوبة','لا شيء'],a:1,w:'المكافأة هي إشارة التعلم الوحيدة في هذا النوع.'}},
+{id:'llm',d:'tokens',t:'النماذج اللغوية الكبيرة',s:'كيف يعمل Gemini وأمثاله',sec:[['ما هي؟','شبكة عصبية ضخمة من نوع Transformer تدربت على كميات هائلة من النصوص.'],['الرموز Tokens','النص يُقسم إلى قطع صغيرة تسمى رموزًا، والنموذج يتوقع الرمز التالي الأكثر احتمالًا، ثم يكرر.'],['آلية الانتباه','Attention تجعل النموذج يربط كل كلمة بالكلمات المهمة في السياق مهما بعدت عنها.'],['بعد التدريب الأولي','يُدرَّب النموذج ليكون مفيدًا وآمنًا ودقيقًا باستخدام ملاحظات البشر.'],['تنبيه مهم','قد يخطئ أحيانًا بثقة، لذلك تحقق دائمًا من المعلومات المهمة من مصادرها.']],ex:'عندما تسأل Claude سؤالًا، فهو يولد الإجابة رمزًا بعد رمز اعتمادًا على كل ما قبله.',q:{q:'ما المهمة الأساسية التي يتدرب عليها النموذج اللغوي في البداية؟',o:['التنبؤ بالرمز التالي','رسم الصور','حساب الضرائب'],a:0,w:'تكرار هذا التنبؤ ينتج نصًا كاملًا.'}},
+{id:'aitelecom',d:'cells',t:'الذكاء الاصطناعي في هندسة الاتصالات',s:'حيث يلتقي التخصصان',sec:[['توقع الازدحام','النموذج يتنبأ بحمل كل برج حسب الوقت والمناسبات، فتوزع الشبكة الموارد مسبقًا.'],['توفير الطاقة','إطفاء أجزاء من الأبراج في الليل حين يقل الاستخدام، مما يوفر جزءًا كبيرًا من فاتورة الكهرباء.'],['اكتشاف الأعطال','التعرف على أنماط غير طبيعية في البيانات قبل أن يشعر بها المشتركون.'],['طبقة الإرسال','الشبكات العصبية تساعد في تقدير القناة واختيار اتجاه الحزمة الأفضل Beamforming.'],['المستقبل','يُتوقع أن يكون الذكاء الاصطناعي جزءًا أصيلًا من تصميم شبكات 6G.']],ex:'برج قرب ملعب كرة قدم يحصل على سعة إضافية تلقائيًا قبل المباراة بساعة.',q:{q:'أي مما يلي استخدام حقيقي للذكاء الاصطناعي في الشبكات؟',o:['توقع الازدحام','زيادة سرعة الضوء','إلغاء الحاجة للهوائيات'],a:0,w:'توقع الحمل من أشهر تطبيقات تعلم الآلة في شبكات الاتصالات.'}}
+];
+
+/* ---------- safe rendering of generated content ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):(typeof v==='number'?String(v):'');
+const arr=v=>Array.isArray(v)?v:[];
+const LIB={wave:'موجة جيبية بالسعة والطول الموجي',spectrum:'الطيف الكهرومغناطيسي',mod:'تضمين AM و FM',antenna:'هوائي برج يرسل إلى مستقبل',fiber:'ليف ضوئي وانعكاس الضوء داخله',cells:'خلايا الشبكة الخلوية والأبراج',ofdm:'موجات فرعية OFDM',mimo:'هوائيات MIMO متعددة',sat:'قمر صناعي ووصلات صاعدة ونازلة',snr:'إشارة مع ضوضاء ونسبة SNR',neuron:'خلية عصبية اصطناعية',nn:'شبكة عصبية بطبقات',regression:'نقاط وخط انحدار',clusters:'تجميع نقاط في مجموعات',rl:'حلقة التعلم المعزز',tokens:'توقع الكلمة التالية في نموذج لغوي',packet:'حزم بيانات تمر عبر موجهات',bits:'إشارة رقمية من بتات',qam:'مخطط نقاط QAM',sampling:'أخذ عينات من إشارة'};
+const wrap=(s,n,max=2)=>{const w=String(s).split(/\s+/).filter(Boolean);const L=[''];for(const x of w){const c=L[L.length-1];if(!c)L[L.length-1]=x;else if((c+' '+x).length<=n)L[L.length-1]=c+' '+x;else L.push(x)}if(L.length>max){L.length=max;L[max-1]=L[max-1].slice(0,n-1)+'…'}return L.map(l=>l.length>n+4?l.slice(0,n)+'…':l)};
+const tl=(x,y,lines,o='',lh=15)=>lines.map((l,i)=>`<text x="${x}" y="${(y+(i-(lines.length-1)/2)*lh+4).toFixed(1)}" text-anchor="middle" ${o}>${esc(l)}</text>`).join('');
+function nd(d){if(typeof d==='string')return LIB[d]||d==='tree'?{type:'lib',key:d}:null;if(!d||typeof d!=='object')return null;
+  if(d.type==='lib')return LIB[d.key]?{type:'lib',key:d.key}:null;
+  if(d.type==='flow'){const s=arr(d.steps).map(x=>str(x,80)).filter(Boolean).slice(0,6);return s.length>1?{type:'flow',steps:s}:null}
+  if(d.type==='compare'){const c=o=>({title:str(o&&o.title,40),points:arr(o&&o.points).map(x=>str(x,80)).filter(Boolean).slice(0,4)});const l=c(d.left),r=c(d.right);return l.title&&r.title?{type:'compare',left:l,right:r}:null}
+  if(d.type==='bars'){const it=arr(d.items).map(x=>({label:str(x&&x.label,30),value:Number(x&&x.value)})).filter(x=>x.label&&isFinite(x.value)).slice(0,6);return it.length>1?{type:'bars',unit:str(d.unit,12),items:it}:null}
+  if(d.type==='tree'){const ch=arr(d.children).map(x=>str(x,60)).filter(Boolean).slice(0,4);return str(d.root,60)&&ch.length>1?{type:'tree',root:str(d.root,60),children:ch}:null}
+  return null}
+function svgOf(d){d=nd(d);if(!d)return null;
+  if(d.type==='lib')return {h:200,s:D[d.key]()};
+  if(d.type==='flow'){const id='m'+(++uid),n=d.steps.length;let s=mk(id);d.steps.forEach((t,i)=>{const y=10+i*58;s+=`<rect x="40" y="${y}" width="280" height="40" rx="9" class="fb"/>`+tl(180,y+20,wrap(t,38));if(i<n-1)s+=`<line class="l1" x1="180" y1="${y+41}" x2="180" y2="${y+55}" marker-end="url(#${id})"/>`});return {h:n*58+12,s}}
+  if(d.type==='compare'){let s='',H=0;[[d.left,187,'fa'],[d.right,10,'fw']].forEach(([c,x0,f])=>{let y=62,b='';c.points.forEach(p=>{const L=wrap(p,22);b+=`<circle cx="${x0+152}" cy="${y-4}" r="3" class="${f}"/>`;L.forEach((l,k)=>{b+=`<text x="${x0+144}" y="${y+k*17}" text-anchor="end">${esc(l)}</text>`});y+=L.length*17+8});H=Math.max(H,y);s+=`<rect x="${x0}" y="8" width="163" height="34" rx="8" class="${f}"/>`+tl(x0+81.5,25,wrap(c.title,22,1),'style="fill:#fff;font-weight:700"')+b});return {h:H+4,s:`<rect x="${187}" y="46" width="163" height="${H-46}" rx="8" class="fb" opacity=".35"/><rect x="10" y="46" width="163" height="${H-46}" rx="8" class="fb" opacity=".35"/>`+s}}
+  if(d.type==='bars'){const m=Math.max(...d.items.map(x=>Math.max(0,x.value)))||1;let s='';d.items.forEach((x,i)=>{const y=20+i*34,bw=Math.max(2,Math.max(0,x.value)/m*185);s+=`<text x="352" y="${y+5}" text-anchor="end">${esc(wrap(x.label,16,1)[0])}</text><rect x="${(235-bw).toFixed(1)}" y="${y-8}" width="${bw.toFixed(1)}" height="16" rx="3" class="${i%2?'fw':'fa'}"/><text x="${(229-bw).toFixed(1)}" y="${y+5}" text-anchor="end" class="sm">${esc((+x.value.toFixed(3)).toLocaleString('en')+(d.unit?' '+d.unit:''))}</text>`});return {h:d.items.length*34+14,s}}
+  if(d.type==='tree'){const n=d.children.length,w=(340-(n-1)*10)/n;let s=`<rect x="70" y="10" width="220" height="40" rx="9" class="fa"/>`+tl(180,30,wrap(d.root,32),'style="fill:#fff;font-weight:700"',14);d.children.forEach((c,i)=>{const x0=350-(i+1)*w-i*10,cx=x0+w/2;s=`<line class="l2" x1="180" y1="50" x2="${cx.toFixed(1)}" y2="100"/>`+s+`<rect x="${x0.toFixed(1)}" y="100" width="${w.toFixed(1)}" height="54" rx="9" class="fb"/>`+tl(cx,127,wrap(c,Math.floor(w/6.8),3),'',14)});return {h:164,s}}
+  return null}
+const fig=d=>{const r=svgOf(d);return r?`<div class="fig"><svg viewBox="0 0 360 ${r.h}" role="img" aria-label="رسم توضيحي">${r.s}</svg></div>`:''};
+const mini=d=>{const r=svgOf(d);return r?`<svg viewBox="0 0 360 ${r.h}" aria-hidden="true">${r.s}</svg>`:''};
+
+/* ---------- content model ---------- */
+const BF=F.map((f,i)=>Object.assign({id:'b'+i},f));
+const normFact=(r,id)=>{const t=str(r.title,120),p=str(r.text,800);return t&&p?{id,gen:1,c:r.cat==='a'?'a':'t',t,p,ex:str(r.example,500),d:nd(r.diagram)}:null};
+const normLesson=(r,id)=>{const t=str(r.title,120),sec=arr(r.sections).map(x=>[str(x&&x.heading,90),str(x&&x.text,900)]).filter(x=>x[1]).slice(0,6);if(!t||!sec.length)return null;const q=r.quiz||{},o=arr(q.options).map(x=>str(x,140)).filter(Boolean).slice(0,4),a=Number(q.answer);return {id,gen:1,t,s:str(r.summary,160),d:nd(r.diagram),sec,ex:str(r.example,600),q:str(q.question,200)&&o.length>1&&a>=0&&a<o.length?{q:str(q.question,200),o,a,w:str(q.why,300)}:null}};
+const normQA=(r,id)=>{const t=str(r.title,120);if(!t)return null;return {id,q:str(r.question,400),t,intro:str(r.intro,900),sec:arr(r.sections).map(x=>[str(x&&x.heading,90),str(x&&x.text,900)]).filter(x=>x[1]).slice(0,6),exs:arr(r.examples).map(x=>str(x,500)).filter(Boolean).slice(0,4),key:str(r.key_point,400),d:nd(r.diagram),at:Number(r.at)||0}};
+const surl=u=>typeof u==='string'&&/^https:\/\/[^\s<>"']+$/i.test(u.trim())?u.trim().slice(0,600):'';
+const sl=(v,n,m)=>arr(v).map(x=>str(x,n)).filter(Boolean).slice(0,m);
+const normMeta=m=>{m=m||{};const t=str(m.title,300);return t?{title:t,authors:str(m.authors,240),year:str(m.year,10),venue:str(m.venue,160),doi:str(m.doi,140),url:surl(m.url),oa:['yes','no'].includes(m.oa)?m.oa:'unknown',oa_url:surl(m.oa_url),abstract:str(m.abstract,900)}:null};
+const normAn=a=>{a=a||{};return {acc:a.accessible===true,note:str(a.access_note,500),title:str(a.title,300),authors:str(a.authors,240),year:str(a.year,10),venue:str(a.venue,160),link:surl(a.link),one:str(a.one_line,400),problem:str(a.problem,1000),idea:str(a.idea,1600),parts:arr(a.parts).map(p=>({p:str(p&&p.part,100),w:str(p&&p.what_they_did,1000)})).filter(x=>x.p&&x.w).slice(0,10),steps:sl(a.method_steps,80,6),res:sl(a.results,500,6),good:sl(a.strengths,500,6),weak:sl(a.weaknesses,500,6),terms:arr(a.terms).map(t=>({t:str(t&&t.term,80),m:str(t&&t.meaning,400)})).filter(x=>x.t&&x.m).slice(0,8),who:str(a.who,500)}};
+const normPA=(r,id)=>{const m=normMeta(r.meta),a=normAn(r.a);return m&&(a.idea||a.parts.length)?{id,meta:m,lang:r.lang==='en'?'en':'ar',a,src:r.src==='pdf'?'pdf':r.src==='abs'?'abs':'web',at:Number(r.at)||0}:null};
+const normSP=(r,id)=>{const m=normMeta(r.meta);return m?{id,meta:m,pa:str(r.pa,40),at:Number(r.at)||0}:null};
+const normHow=(r,id)=>{const t=str(r.title,150),st=arr(r.steps).map(s=>({l:str(s&&s.label,60),e:str(s&&s.explain,700)})).filter(x=>x.l).slice(0,8);return t&&st.length>1?{id,topic:str(r.topic,200),t,intro:str(r.intro,1000),cyc:r.layout==='cycle',st,an:str(r.analogy,600),facts:sl(r.facts,400,5),src:arr(r.sources).map(s=>({t:str(s&&s.title,160),u:surl(s&&s.url)})).filter(x=>x.u).slice(0,6),web:!!r.web,at:Number(r.at)||0}:null};
+const NORM={f:normFact,telecom:normLesson,ai:normLesson,qa:normQA,pa:normPA,sp:normSP,how:normHow};
+const KINDS=Object.keys(NORM),PFX={f:'f',telecom:'g',ai:'g',qa:'q',pa:'p',sp:'s',how:'h'};
+
+/* ---------- storage: this browser (localStorage) + backup file ---------- */
+const ls={g(k,d){try{const v=localStorage.getItem('mw-'+k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){try{localStorage.setItem('mw-'+k,JSON.stringify(v))}catch(e){}}};
+const now=new Date(),today=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+let prog=ls.g('prog',null);
+if(!prog){prog={got:ls.g('got',[]).map(i=>typeof i==='number'?'b'+i:i),read:ls.g('read',[]),visits:ls.g('visits',[]),u:0}}
+let G=ls.g('gen',{});for(const k of KINDS)G[k]=arr(G[k]).filter(x=>x&&x.id&&x.raw);
+if(!prog.visits.includes(today)){prog.visits=[...prog.visits,today].slice(-400)}
+const saveLocal=()=>{ls.s('prog',prog);ls.s('gen',G)};saveLocal();
+let COL=null,wq=Promise.resolve(),pt=0;
+const W=(id,o)=>{if(!COL)return;wq=wq.then(()=>COL.doc(id).set(o)).catch(()=>{})};
+const touch=()=>{prog.u=Date.now();saveLocal();clearTimeout(pt);pt=setTimeout(()=>W('progress',{got:prog.got,read:prog.read,visits:prog.visits,u:prog.u}),900)};
+const addItem=(k,raw)=>{const id=PFX[k]+Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36);const o={id,t:Date.now(),raw};const v=NORM[k](raw,id);if(!v)return null;G[k].push(o);saveLocal();W(id,{k,t:o.t,raw});return v};
+const delItem=(k,id)=>{G[k]=G[k].filter(x=>x.id!==id);saveLocal();if(COL)wq=wq.then(()=>COL.doc(id).delete()).catch(()=>{})};
+const facts=()=>BF.concat(G.f.map(x=>normFact(x.raw,x.id)).filter(Boolean));
+const lessons=k=>(k==='telecom'?T:A).concat(G[k].map(x=>normLesson(x.raw,x.id)).filter(Boolean));
+const qas=()=>G.qa.map(x=>normQA(x.raw,x.id)).filter(Boolean).reverse();
+const streak=()=>{let s=0;while(prog.visits.includes(today-s))s++;document.getElementById('streak').textContent='أيام متتالية: '+s};streak();
+
+/* ---------- Gemini (Google) — the app's only AI ---------- */
+const GURL='https://generativelanguage.googleapis.com/v1beta/';
+let CFG=ls.g('gem',{key:'',main:'',search:''});
+let S=null,streamBusy=false;
+function gemErr(status,msg){msg=String(msg||'');if(status===400&&/api key/i.test(msg))return {code:'bad_key',message:msg};if(status===401||status===403)return {code:'bad_key',message:msg};if(status===429)return {code:'rate_limited',message:msg};if(status===404)return {code:'model',message:msg};return {code:'upstream',status,message:msg}}
+async function gem(prompt,o={}){if(!CFG.key)throw {code:'nokey'};
+  const model=(o.tools?CFG.search:CFG.main)||CFG.main||'gemini-2.5-flash';
+  const parts=[];if(o.pdf)parts.push({inline_data:{mime_type:'application/pdf',data:o.pdf}});parts.push({text:prompt});
+  const body={contents:[{role:'user',parts}],generationConfig:{temperature:0.6}};
+  if(o.tools)body.tools=[{google_search:{}},{url_context:{}}];else if(o.json)body.generationConfig.responseMimeType='application/json';
+  let r;try{r=await fetch(GURL+'models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':CFG.key},body:JSON.stringify(body),signal:o.signal})}
+  catch(e){throw e&&e.name==='AbortError'?{code:'cancelled'}:{code:'network'}}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const er=gemErr(r.status,j&&j.error&&j.error.message);if(o.tools&&er.code==='upstream')er.code='search_failed';throw er}
+  const c=j&&j.candidates&&j.candidates[0];
+  const text=c&&c.content&&Array.isArray(c.content.parts)?c.content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join(''):'';
+  if(!text)throw {code:(j&&j.promptFeedback&&j.promptFeedback.blockReason)||(c&&c.finishReason==='SAFETY')?'refused':'empty'};
+  const gm=c.groundingMetadata,sources=arr(gm&&gm.groundingChunks).map(g=>g&&g.web).filter(Boolean).map(w=>({title:str(w.title,160),uri:surl(w.uri)})).filter(x=>x.uri);
+  return {text,sources}}
+function parseJSON(t){t=String(t).trim();try{return JSON.parse(t)}catch(e){}const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch(e){}}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('json')}
+function makeS(){if(!CFG.key){S=null;document.body.classList.remove('has-ai');return}
+  S=async(prompt,opts={})=>{const r=await gem(prompt,{signal:opts.signal});if(opts.onText)opts.onText({text:r.text});return {text:r.text}};
+  S.json=async(prompt,opts={})=>{const r=await gem(prompt,{json:true,tools:!!(opts.tools&&opts.tools.length),pdf:opts.pdf,signal:opts.signal});let v;try{v=parseJSON(r.text)}catch(e){throw {code:'invalid_json'}}if(!v||typeof v!=='object'||Array.isArray(v))throw {code:'invalid_json'};if(r.sources.length)v.__src=r.sources;return v};
+  document.body.classList.add('has-ai')}const jobs={f:false,telecom:false,ai:false,qa:false};let lastAsk='';
+const errMsg=e=>{const c=e&&e.code;return c==='nokey'?'أضف مفتاح Gemini أولًا من صفحة الإعدادات.':c==='bad_key'?'مفتاح Gemini غير صحيح أو غير مفعّل. راجعه في الإعدادات.':c==='rate_limited'?'وصلت إلى حد الاستخدام المجاني المؤقت في Gemini، حاول بعد دقيقة أو غدًا.':c==='model'?'النموذج المختار غير متاح لمفتاحك. اضغط «حفظ واختبار» في الإعدادات لاختيار نموذج متاح.':c==='network'?'لا يوجد اتصال بالإنترنت.':c==='refused'?'رفض Gemini هذا الطلب، جرّب صياغة أخرى.':c==='search_failed'?'تعذر البحث في Google الآن، حاول مرة أخرى.':'تعذر الحصول على إجابة الآن، حاول مرة أخرى.'};
+const TEACH='أنت معلم صبور يشرح لطالب عربي مبتدئ في هندسة الاتصالات والذكاء الاصطناعي. اكتب بالعربية الفصحى البسيطة جدًا، وتأكد من صحة المعلومات والأرقام علميًا. ';
+const BASE=TEACH+'اكتب بفقرات قصيرة مع مثال من الحياة اليومية، دون رموز Markdown، وفي حدود 180 كلمة. ';
+const DG='حقل diagram رسم توضيحي، اختر الشكل الأنسب للفكرة: {"type":"lib","key":"..."} حيث key واحد من: '+Object.entries(LIB).map(([k,v])=>k+' ('+v+')').join('، ')+'؛ أو {"type":"flow","steps":["..."]} لخطوات أو مراحل متتالية (2 إلى 6 خطوات)؛ أو {"type":"compare","left":{"title":"","points":[""]},"right":{"title":"","points":[""]}} للمقارنة بين شيئين (2 إلى 4 نقاط لكل جانب)؛ أو {"type":"bars","unit":"","items":[{"label":"","value":0}]} لمقارنة أرقام حقيقية صحيحة (2 إلى 6 عناصر)؛ أو {"type":"tree","root":"","children":[""]} لتقسيم مفهوم إلى أنواع (2 إلى 4). نصوص الرسم قصيرة جدًا، أقل من 6 كلمات. ';
+async function callJSON(p){if(typeof S.json==='function'){const v=await S.json(p,{cache:false});if(v&&typeof v==='object')return v}const r=await S(p,{cache:false});const t=r.text||'';return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+async function ask(ctx,q,out,btn){if(!S||streamBusy)return;streamBusy=true;if(btn)btn.disabled=true;out.textContent='يكتب Gemini...';try{const r=await S(BASE+'الموضوع: '+ctx+'\n'+q,{onText:({text})=>{out.textContent=text}});out.textContent=r.text}catch(e){out.textContent=errMsg(e)}streamBusy=false;if(btn)btn.disabled=false}
+const askBox=ctx=>`<div class="ask" data-ctx="${esc(ctx)}"><h4>اسأل عن هذا الموضوع</h4><div class="row" style="margin:0"><button class="btn" data-act="more">اشرح لي أكثر ببساطة</button><button class="btn" data-act="example">أعطني مثالًا آخر</button></div><form data-act="askf"><input name="q" placeholder="اكتب سؤالك هنا..." aria-label="سؤالك" autocomplete="off"><button class="btn pri">اسأل</button></form><div class="out" aria-live="polite"></div></div>`;
+const toastEl=document.getElementById('toast');let tt=0;
+function toast(msg,href){toastEl.textContent='';const s=document.createElement('span');s.textContent=msg;toastEl.append(s);if(href){const a=document.createElement('a');a.href=href;a.textContent='افتحه';toastEl.append(a)}toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{toastEl.hidden=true},7000)}
+const soft=()=>{const a=document.activeElement;if(streamBusy||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')&&a.value))return;render(false)};
+
+async function genFact(){if(!S||jobs.f)return;jobs.f=true;soft();
+  const cat=G.f.length%2?'a':'t',field=cat==='t'?'هندسة الاتصالات (لاسلكي، ألياف، شبكات، إشارات، هوائيات، أقمار، بروتوكولات، إنترنت)':'الذكاء الاصطناعي وتعلم الآلة';
+  try{const r=await callJSON(TEACH+'اكتب معلومة واحدة جديدة ومدهشة وصحيحة في مجال '+field+'. يجب ألا تكرر أي موضوع من هذه: '+facts().map(x=>x.t).join('، ')+'. '+DG+'أعد JSON فقط بالشكل: {"title":"عنوان قصير جذاب","text":"شرح بسيط من 3 أو 4 جمل","example":"مثال من الحياة اليومية","diagram":{}}');r.cat=cat;const v=addItem('f',r);if(v&&location.hash.slice(1)!=='today'&&location.hash)toast('معلومة جديدة جاهزة: '+v.t,'#today')}catch(e){toast(errMsg(e))}
+  jobs.f=false;soft()}
+async function genLesson(k,topic){if(!S||jobs[k])return;jobs[k]=true;soft();
+  const field=k==='telecom'?'هندسة الاتصالات':'الذكاء الاصطناعي وتعلم الآلة';
+  try{const r=await callJSON(TEACH+'أنشئ درسًا جديدًا قصيرًا في '+field+(topic?' عن الموضوع: '+topic+'. ':'. اختر الموضوع المناسب كخطوة تالية في التسلسل التعليمي من الأساسيات إلى المتقدم. ')+'يجب أن يختلف عن هذه الدروس الموجودة: '+lessons(k).map(x=>x.t).join('، ')+'. '+DG+'أعد JSON فقط بالشكل: {"title":"","summary":"سطر واحد يصف الدرس","sections":[{"heading":"","text":"جملتان أو ثلاث بسيطة"}],"example":"مثال من الحياة مع حساب رقمي بسيط إن أمكن","quiz":{"question":"","options":["","",""],"answer":0,"why":"سبب قصير"},"diagram":{}}. عدد sections من 3 إلى 5، و answer رقم الخيار الصحيح بدءًا من 0.');const v=addItem(k,r);if(v)toast('درس جديد جاهز: '+v.t,'#'+k+'-'+v.id);else toast('لم يكتمل الدرس، حاول مرة أخرى.')}catch(e){toast(errMsg(e))}
+  jobs[k]=false;soft()}
+async function genAnswer(q){if(!S||jobs.qa)return;jobs.qa=true;lastAsk=q;render(false);
+  try{const r=await callJSON(TEACH+'سؤال الطالب: «'+q+'». أجب عنه بدقة وبأسلوب بسيط جدًا. '+DG+'أعد JSON فقط بالشكل: {"title":"عنوان الإجابة","intro":"جملة أو جملتان تجيبان مباشرة","sections":[{"heading":"","text":"شرح بسيط"}],"examples":["مثال من الحياة","مثال ثانٍ أو حساب رقمي"],"key_point":"أهم فكرة يتذكرها الطالب","diagram":{}}. عدد sections من 2 إلى 5.');r.question=q;r.at=Date.now();const v=addItem('qa',r);jobs.qa=false;if(v){if((location.hash||'').startsWith('#ask'))location.hash='#ask-'+v.id;else toast('إجابة سؤالك جاهزة','#ask-'+v.id)}else{toast('لم تكتمل الإجابة، حاول مرة أخرى.');render(false)}}
+  catch(e){jobs.qa=false;toast(errMsg(e));render(false)}}
+
+/* ---------- views ---------- */
+const app=document.getElementById('app');let cursor=null;
+const field=k=>k==='telecom'?'هندسة الاتصالات':'الذكاء الاصطناعي';
+const secs=sec=>sec.map(([h,p])=>(h?`<h3>${esc(h)}</h3>`:'')+`<p>${esc(p)}</p>`).join('');
+const noAI='<p class="small">أضف مفتاح Gemini المجاني من <a href="#settings">الإعدادات</a> ليجلب لك التطبيق محتوى جديدًا.</p>';
+const keyBox='<div class="warnbox"><b>هذه الميزة تحتاج مفتاح Gemini</b>المفتاح مجاني من Google. أضفه مرة واحدة من <a href="#settings">الإعدادات</a>.</div>';
+function vToday(){
+  const pool=facts(),un=pool.filter(x=>!prog.got.includes(x.id));let f=cursor?pool.find(x=>x.id===cursor):un[0];
+  const arch=pool.map(x=>`<button data-act="jump" data-id="${x.id}">${esc(x.t)} <small>· ${x.c==='t'?'اتصالات':'ذكاء اصطناعي'}${x.gen?' · جديدة':''}${prog.got.includes(x.id)?' · ✓':''}</small></button>`).join('');
+  const tail=`<p class="small">قرأت ${pool.length-un.length} من ${pool.length} معلومة${G.f.length?' · منها '+G.f.length+' جديدة':''}</p>${f?askBox(f.t):''}<details><summary>كل المعلومات (${pool.length})</summary><div class="arch">${arch}</div></details>`;
+  if(!f)return `<section class="view"><p class="kick">معلومة اليوم</p><h2>أنهيت كل المعلومات المتوفرة</h2><div class="ex">${S?(jobs.f?'<b>لحظة...</b>يجهز Gemini لك معلومة جديدة الآن.':'<b>تريد المزيد؟</b>اضغط الزر ليكتب لك Gemini معلومة جديدة، وستُحفظ في التطبيق.<div class="row" style="margin-bottom:0"><button class="btn pri" data-act="newfact">هات معلومة جديدة</button></div>'):'<b>أحسنت</b>'+noAI}</div>${tail}</section>`;
+  const i=pool.indexOf(f),g=prog.got.includes(f.id),ds=now.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'});
+  return `<section class="view"><p class="kick">${cursor?'من الأرشيف':'معلومة اليوم'} <span class="tag">${f.c==='t'?'اتصالات':'ذكاء اصطناعي'}</span>${f.gen?'<span class="tag">جديدة</span>':''}${cursor?'':'<span>'+ds+'</span>'}</p>
+  <h2>${esc(f.t)}</h2>${fig(f.d)}<p>${esc(f.p)}</p>${f.ex?`<div class="ex"><b>مثال من الحياة</b>${esc(f.ex)}</div>`:''}
+  <div class="row"><button class="btn" data-act="prev" data-id="${f.id}" ${i===0?'disabled':''}>السابقة</button>${cursor?'<button class="btn" data-act="now">معلومة اليوم</button>':''}<button class="btn" data-act="next" data-id="${f.id}" ${i===pool.length-1?'disabled':''}>التالية</button><span class="grow"></span><button class="btn ${g?'done':'pri'}" data-act="got" data-id="${f.id}">${g?'فهمتها ✓':'فهمتها، هات التالية'}</button></div>
+  ${jobs.f?'<p class="small">يجهز Gemini معلومة جديدة في الخلفية...</p>':''}${tail}</section>`}
+function vList(k){
+  const L=lessons(k),n=L.filter(x=>prog.read.includes(k+'-'+x.id)).length,gen=S?(jobs[k]?'<div class="ex"><b>لحظة...</b>يجهز Gemini درسًا جديدًا لك الآن، وسيظهر في القائمة.</div>':`<form class="newl" data-act="newl" data-k="${k}"><h4>${n===L.length?'أنهيت كل الدروس، أحسنت. ':''}درس جديد</h4><p class="small" style="margin:0">اكتب موضوعًا تريده، أو اتركه فارغًا ليختار Gemini الدرس التالي المناسب.</p><div class="row" style="margin-bottom:0"><input name="t" placeholder="موضوع اختياري، مثل: تقنية Wi-Fi 7" aria-label="موضوع الدرس" autocomplete="off"><button class="btn pri">أنشئ الدرس</button></div></form>`):noAI;
+  return `<section class="view"><div class="seg"><a href="#telecom" class="${k==='telecom'?'on':''}">هندسة الاتصالات</a><a href="#ai" class="${k==='ai'?'on':''}">الذكاء الاصطناعي</a></div><h2>${field(k)}</h2><p>${k==='telecom'?'دروس قصيرة مرتبة من الأساسيات إلى التقنيات الحديثة. عندما تنهيها يضيف لك Gemini دروسًا جديدة.':'من الفكرة العامة إلى تعلم الآلة والشبكات العصبية والنماذج اللغوية. عندما تنهيها يضيف لك Gemini دروسًا جديدة.'}</p>
+  <div class="meter"><div style="width:${n/L.length*100}%"></div></div><p class="small">أنهيت ${n} من ${L.length} درسًا</p>
+  <div class="list">${L.map(x=>`<a class="item" href="#${k}-${x.id}"><span class="ic">${mini(x.d)}</span><span><b>${esc(x.t)}</b><span>${esc(x.s)}${x.gen?' · جديد':''}</span></span>${prog.read.includes(k+'-'+x.id)?'<i>✓ تم</i>':'<i></i>'}</a>`).join('')}</div>${gen}</section>`}
+function vLesson(k,id){
+  const L=lessons(k),j=L.findIndex(x=>x.id===id);if(j<0)return vList(k);
+  const x=L[j],nx=L[j+1],key=k+'-'+x.id,dn=prog.read.includes(key);
+  return `<section class="view"><a class="back" href="#${k}">→ كل الدروس</a><p class="kick"><span class="tag">${field(k)}</span>${x.gen?'<span class="tag">جديد</span>':''} درس ${j+1} من ${L.length}</p><h2>${esc(x.t)}</h2>${fig(x.d)}
+  ${secs(x.sec)}${x.ex?`<div class="ex"><b>مثال من الحياة</b>${esc(x.ex)}</div>`:''}
+  ${x.q?`<div class="quiz" data-k="${k}" data-id="${x.id}"><h4>اختبر فهمك: ${esc(x.q.q)}</h4><div class="opts">${x.q.o.map((o,n)=>`<button class="btn opt" data-act="q" data-j="${n}">${esc(o)}</button>`).join('')}</div><div class="qfb" aria-live="polite"></div></div>`:''}
+  ${askBox(x.t)}
+  <div class="row"><button class="btn ${dn?'done':'pri'}" data-act="read" data-k="${key}" data-kind="${k}">${dn?'أنهيت هذا الدرس ✓':'أنهيت هذا الدرس'}</button><span class="grow"></span>${nx?`<a class="btn" href="#${k}-${nx.id}">الدرس التالي ←</a>`:`<a class="btn" href="#${k}">العودة للقائمة</a>`}</div>${!nx&&jobs[k]?'<p class="small">يجهز Gemini الدرس التالي لك الآن...</p>':''}</section>`}
+const CHIPS=['ما الفرق بين 4G و5G؟','كيف يعمل الراوتر في البيت؟','ما هي الشبكة العصبية الالتفافية CNN؟','لماذا تضعف الإشارة داخل المصعد؟','كيف يتعلم ChatGPT وClaude؟','ما هو الديسيبل ولماذا نستخدمه؟'];
+function vAsk(){
+  const H=qas();
+  return `<section class="view"><h2>اسألني</h2><p>اكتب أي سؤال في الاتصالات أو الذكاء الاصطناعي، وستأتيك الإجابة بشرح بسيط ورسم توضيحي وأمثلة، وتُحفظ هنا لتعود إليها.</p>
+  ${S?`<form class="askp" data-act="askp"><textarea name="q" rows="3" placeholder="مثلًا: كيف تنتقل المكالمة من هاتفي إلى هاتف صديقي؟" aria-label="سؤالك">${jobs.qa?esc(lastAsk):''}</textarea><div class="row" style="margin:8px 0 0"><button class="btn pri" ${jobs.qa?'disabled':''}>${jobs.qa?'يجهز Gemini الإجابة...':'أرسل السؤال'}</button></div></form>
+  ${jobs.qa?'<div class="ex"><b>لحظة...</b>يكتب Gemini الإجابة ويرسم لك توضيحًا. قد يستغرق ذلك بضع ثوانٍ.</div>':`<div class="chips">${CHIPS.map(c=>`<button class="btn chipq" data-act="chip">${c}</button>`).join('')}</div>`}`:'<div class="ex"><b>تنبيه</b>صفحة اسألني تعمل عندما تفتح التطبيق من داخل Claude.</div>'}
+  ${H.length?`<h3>أسئلتك السابقة</h3><div class="list">${H.map(x=>`<a class="item" href="#ask-${x.id}"><span class="ic">${mini(x.d)}</span><span><b>${esc(x.t)}</b><span>${esc(x.q)}</span></span><i></i></a>`).join('')}</div>`:''}</section>`}
+function vAnswer(id){const x=qas().find(y=>y.id===id);if(!x)return vAsk();
+  return `<section class="view"><a class="back" href="#ask">→ اسألني</a><p class="kick"><span class="tag">سؤالك</span>${esc(x.q)}</p><h2>${esc(x.t)}</h2>${x.intro?`<p class="lead">${esc(x.intro)}</p>`:''}${fig(x.d)}${secs(x.sec)}
+  ${x.exs.length?`<div class="ex"><b>${x.exs.length>1?'أمثلة':'مثال'}</b>${x.exs.map(e=>`<p style="margin:6px 0 0">• ${esc(e)}</p>`).join('')}</div>`:''}
+  ${x.key?`<div class="key"><b>تذكّر</b>${esc(x.key)}</div>`:''}${askBox(x.t)}<div class="row"><a class="btn pri" href="#ask">اسأل سؤالًا آخر</a></div></section>`}
+function render(scroll=true){
+  const h=(location.hash||'#today').slice(1);let tab='today',html;
+  if(h==='settings'){tab='';html=vSettings()}
+  else if(h.startsWith('paper-')){tab='papers';html=vPaper(h.slice(6))}
+  else if(h.startsWith('papers')){tab='papers';html=vPapers()}
+  else if(h.startsWith('saved')){tab='papers';html=vSaved()}
+  else if(h.startsWith('how')){tab='how';html=h.length>4?vHowItem(h.slice(4)):vHow()}
+  else if(h.startsWith('telecom')){tab='lessons';html=h.length>8?vLesson('telecom',h.slice(8)):vList('telecom')}
+  else if(h.startsWith('ask')){tab='ask';html=h.length>4?vAnswer(h.slice(4)):vAsk()}
+  else if(h.startsWith('ai')){tab='lessons';html=h.length>3?vLesson('ai',h.slice(3)):vList('ai')}
+  else html=vToday();
+  app.innerHTML=html;
+  document.querySelectorAll('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.tab===tab);a.toggleAttribute('aria-current',a.dataset.tab===tab)});
+  const ab=app.querySelector('.anim[data-id]');if(ab){const x=hows().find(y=>y.id===ab.dataset.id);if(x)startAnim(ab,x)}
+  if(scroll)window.scrollTo(0,0)}
+function afterRead(k){if(S&&!jobs[k]&&lessons(k).every(x=>prog.read.includes(k+'-'+x.id)))genLesson(k)}
+function topUpFacts(){if(S&&!jobs.f&&facts().filter(x=>!prog.got.includes(x.id)).length<3)genFact()}
+
+app.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act,pool=facts();
+  if(a==='prev'||a==='next'){const i=pool.findIndex(x=>x.id===b.dataset.id)+(a==='prev'?-1:1);if(pool[i]){cursor=pool[i].id;render()}}
+  else if(a==='now'){cursor=null;render()}
+  else if(a==='jump'){cursor=b.dataset.id;render()}
+  else if(a==='got'){const id=b.dataset.id,had=prog.got.includes(id);prog.got=had?prog.got.filter(x=>x!==id):[...prog.got,id];touch();if(!had&&!cursor){render()}else render(false);if(!had)topUpFacts()}
+  else if(a==='newfact'){genFact()}
+  else if(a==='read'){const k=b.dataset.k,had=prog.read.includes(k);prog.read=had?prog.read.filter(x=>x!==k):[...prog.read,k];touch();render(false);if(!had)afterRead(b.dataset.kind)}
+  else if(a==='q'){const z=b.closest('.quiz'),k=z.dataset.k,x=lessons(k).find(y=>y.id===z.dataset.id);if(!x||!x.q)return;const j=+b.dataset.j,fb=z.querySelector('.qfb');
+    z.querySelectorAll('.opt').forEach((o,n)=>{o.disabled=true;if(n===x.q.a)o.classList.add('right')});
+    if(j!==x.q.a)b.classList.add('wrong');
+    fb.textContent=(j===x.q.a?'أحسنت، إجابة صحيحة. ':'ليست هذه. الإجابة الصحيحة: '+x.q.o[x.q.a]+'. ')+x.q.w;
+    if(j===x.q.a){const key=k+'-'+x.id;if(!prog.read.includes(key)){prog.read=[...prog.read,key];touch();const rb=app.querySelector('[data-act="read"]');if(rb){rb.className='btn done';rb.textContent='أنهيت هذا الدرس ✓'}afterRead(k)}}}
+  else if(a==='more'||a==='example'){const box=b.closest('.ask');ask(box.dataset.ctx,a==='more'?'اشرح هذا الموضوع بطريقة أبسط، كأنك تشرح لصديق لم يدرس الهندسة.':'أعطني مثالًا تطبيقيًا جديدًا يوضح هذا الموضوع، مع حساب رقمي بسيط إن أمكن.',box.querySelector('.out'),b)}
+  else if(a==='chip'){genAnswer(b.textContent)}});
+app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,a=f.dataset.act;
+  if(a==='askf'){const box=f.closest('.ask'),q=f.q.value.trim();if(q)ask(box.dataset.ctx,'سؤال الطالب: '+q,box.querySelector('.out'),f.querySelector('button'))}
+  else if(a==='newl'){genLesson(f.dataset.k,f.t.value.trim().slice(0,120))}
+  else if(a==='askp'){const q=f.q.value.trim().slice(0,400);if(q)genAnswer(q)}});
+/* ---------- web search = Gemini grounding with Google Search ---------- */
+let WEB=null,ctl=null,progTxt='';
+async function webTools(){setProg('يبحث في Google ويقرأ المصادر...');return CFG.key?['google_search']:[]}
+function setProg(t){progTxt=t;const e=document.getElementById('prog');if(e)e.textContent=t}
+const busyBox=(title)=>`<div class="ex busy"><b>${esc(title)} <span class="spin" aria-hidden="true"></span></b><span id="prog" aria-live="polite">${esc(progTxt)}</span><div class="row" style="margin-bottom:0"><button class="btn" data-act="stop">إيقاف</button></div></div>`;
+const connBox=what=>false?`<div class="warnbox"><b>البحث في الإنترنت غير مفعّل</b>لتفعيله أضف الموصل المجاني Parallel Search${what==='p'?' (و OpenAlex اختياريًا للبحوث)':''} من إعدادات Claude ← الموصلات (Connectors)، ثم أعد فتح الصفحة.${what==='p'?' وإلى أن تفعّله، يمكنك رفع ملف PDF للورقة بالأسفل.':' وإلى أن تفعّله، سيشرح Claude من معرفته دون بحث في الإنترنت.'}</div>`:'';
+const errX=e=>e&&e.code==='cancelled'?'تم الإيقاف.':e&&e.code==='invalid_json'?'لم تكتمل الإجابة بالشكل المطلوب، حاول مرة أخرى.':errMsg(e);
+
+/* ---------- papers ---------- */
+let plang=ls.g('plang','ar'),PRES=ls.g('pres',{q:'',r:[]}),delConf=null;PRES.r=arr(PRES.r).map(normMeta).filter(Boolean);
+const pas=()=>G.pa.map(x=>normPA(x.raw,x.id)).filter(Boolean);
+const sps=()=>G.sp.map(x=>normSP(x.raw,x.id)).filter(Boolean).reverse();
+const hows=()=>G.how.map(x=>normHow(x.raw,x.id)).filter(Boolean);
+const keyT=t=>String(t).toLowerCase().replace(/\s+/g,' ').trim();
+const savedOf=t=>sps().find(x=>keyT(x.meta.title)===keyT(t));
+const lastPA=t=>pas().filter(x=>keyT(x.meta.title)===keyT(t)).pop();
+const oaB=o=>o==='yes'?'<span class="badge b-yes">متاحة مجانًا Open Access</span>':o==='no'?'<span class="badge b-no">غير متاحة مجانًا</span>':'<span class="badge b-un">الإتاحة غير معروفة</span>';
+const metaLine=m=>esc([m.authors,m.year,m.venue].filter(Boolean).join(' · '));
+const segP=a=>`<div class="seg"><a href="#papers" class="${a==='p'?'on':''}">البحث عن ورقة</a><a href="#saved" class="${a==='s'?'on':''}">المحفوظة (${sps().length})</a></div>`;
+const langSeg=()=>`<div class="row" style="align-items:center;margin:8px 0"><span class="small">لغة الشرح:</span><div class="seg" style="margin:0;flex:0 1 240px"><button data-act="plang" data-l="ar" class="${plang==='ar'?'on':''}">العربية</button><button data-act="plang" data-l="en" class="${plang==='en'?'on':''}">English</button></div></div>`;
+function pcard(m,i,from){const sv=savedOf(m.title),pa=lastPA(m.title);
+  return `<div class="pcard"><h3>${esc(m.title)}</h3><p class="small" style="margin:0 0 6px">${metaLine(m)}</p>${oaB(m.oa)}
+  ${m.abstract?`<p style="margin:8px 0 0;font-size:15px">${esc(m.abstract)}</p>`:''}
+  ${m.oa==='no'?'<p class="note">لا أستطيع الوصول إلى النص الكامل لهذه الورقة لأنها ليست Open Access. إذا ضغطت «اشرح» فسيكون الشرح من الملخص فقط، أو ارفع ملف PDF إن كان لديك.</p>':''}
+  <div class="row" style="margin-bottom:0">${S?`<button class="btn pri" data-act="an" data-from="${from}" data-i="${i}" ${jobs.an?'disabled':''}>اشرح الورقة</button>`:''}${pa?`<a class="btn" href="#paper-${pa.id}">عرض الشرح السابق</a>`:''}${from==='r'?(sv?'<span class="btn done" aria-disabled="true">محفوظة ✓</span>':`<button class="btn" data-act="save" data-i="${i}">احفظ</button>`):''}${m.url?`<a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">صفحة الورقة</a>`:''}${m.oa_url&&m.oa_url!==m.url?`<a class="btn" href="${esc(m.oa_url)}" target="_blank" rel="noopener">النص المجاني</a>`:''}
+  ${from==='s'?(delConf===sv.id?`<button class="btn danger" data-act="delok" data-id="${sv.id}">تأكيد الحذف</button><button class="btn" data-act="delno">إلغاء</button>`:`<button class="btn" data-act="del" data-id="${sv.id}">حذف</button>`):''}</div></div>`}
+function vPapers(){const P=pas().slice(-5).reverse();
+  return `<section class="view">${segP('p')}<h2>البحث عن ورقة بحثية</h2><p>اكتب عنوان ورقة أو موضوعًا أو DOI. سأبحث عن الأوراق المنشورة، وأبيّن هل هي متاحة مجانًا (Open Access)، ثم أشرح لك الورقة: فكرتها، وكل جزء مهم فيها وماذا فعل الباحثون، ونقاط القوة والضعف.</p>
+  ${langSeg()}${S?'':keyBox}
+  ${S&&WEB!==false?`<form data-act="psearch" class="row"><input name="q" class="inp" value="${esc(PRES.q)}" placeholder="مثلًا: VANET antenna 5.9 GHz أو deep learning channel estimation" aria-label="عنوان الورقة أو الموضوع" autocomplete="off"><button class="btn pri" ${jobs.ps?'disabled':''}>ابحث</button></form>`:''}
+  ${jobs.ps?busyBox('يبحث عن الأوراق...'):''}${jobs.an?busyBox('يقرأ الورقة ويشرحها: '+jobs.an):''}
+  ${PRES.r.length&&!jobs.ps?`<h3>النتائج${PRES.q?' عن «'+esc(PRES.q)+'»':''}</h3><div class="list">${PRES.r.map((m,i)=>pcard(m,i,'r')).join('')}</div>`:''}
+  ${S?`<details class="pdfbox" ${WEB===false?'open':''}><summary>لديك ملف الورقة أو نصها؟ ارفعه هنا</summary><p class="small">مفيد للأوراق غير المتاحة مجانًا التي تملك نسختها (مثلًا من مكتبة الجامعة). يُرسل الملف إلى Gemini ليقرأه (حتى 15 ميغابايت).</p><input type="file" id="pdff" accept="application/pdf,.pdf" aria-label="ملف PDF"><p class="small" style="margin:8px 0 4px">أو الصق نص الورقة أو ملخصها:</p><textarea id="ptxt" rows="4" class="inp" aria-label="نص الورقة"></textarea><div class="row" style="margin-bottom:0"><button class="btn pri" data-act="pdfgo" ${jobs.an?'disabled':''}>اشرح هذا النص</button></div></details>`:''}
+  ${P.length?`<h3>آخر الشروحات</h3><div class="list">${P.map(x=>`<a class="item" href="#paper-${x.id}"><span class="ic">${mini({type:'lib',key:'packet'})}</span><span><b>${esc(x.meta.title)}</b><span>${x.lang==='en'?'English':'العربية'} · ${x.a.acc?'من النص الكامل':'من الملخص فقط'}</span></span><i></i></a>`).join('')}</div>`:''}</section>`}
+function vSaved(){const L=sps();
+  return `<section class="view">${segP('s')}<h2>الأوراق المحفوظة</h2>${L.length?`<p class="small">${L.length} ورقة محفوظة. محفوظة في هذا الجهاز (احفظ نسخة احتياطية من الإعدادات).</p><div class="list">${L.map((x,i)=>pcard(x.meta,i,'s')).join('')}</div>`:'<div class="ex"><b>لا توجد أوراق محفوظة بعد</b>ابحث عن ورقة واضغط «احفظ» لتظهر هنا.</div><div class="row"><a class="btn pri" href="#papers">ابحث عن ورقة</a></div>'}</section>`}
+const LB={ar:{noacc:'لا أستطيع الوصول إلى النص الكامل لهذه الورقة (ليست Open Access أو أن الوصول إليها محجوب)، لذلك الشرح التالي معتمد على الملخص والمعلومات المنشورة فقط.',acc:'شُرحت من النص الكامل للورقة',pdf:'شُرحت من النص الذي رفعته',one:'باختصار',problem:'المشكلة التي تعالجها',idea:'الفكرة ببساطة',method:'طريقة عملهم',parts:'أجزاء الورقة وماذا فعل الباحثون في كل جزء',res:'أهم النتائج',good:'نقاط القوة',weak:'نقاط الضعف',terms:'مصطلحات مهمة',who:'لمن تفيد هذه الورقة'},
+ en:{noacc:'I could not access the full text of this paper (it is not open access or access is blocked), so the explanation below is based only on the abstract and published information.',acc:'Explained from the full text',pdf:'Explained from the text you uploaded',one:'In one line',problem:'The problem it tackles',idea:'The idea, simply',method:'How they did it',parts:'The paper, part by part: what the authors did',res:'Key results',good:'Strengths',weak:'Weaknesses',terms:'Key terms',who:'Who should read it'}};
+const ul=a=>`<ul class="cl">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+function vPaper(id){const x=pas().find(y=>y.id===id);if(!x)return vPapers();const a=x.a,m=x.meta,l=LB[x.lang],sv=savedOf(m.title),link=a.link||m.url||m.oa_url;
+  return `<section class="view"><a class="back" href="#papers">→ البحث عن ورقة</a>
+  <div class="row" style="margin:6px 0">${a.acc?`<span class="badge b-yes">${x.src==='pdf'?LB.ar.pdf:LB.ar.acc}</span>`:'<span class="badge b-no">من الملخص فقط</span>'}${oaB(m.oa)}</div>
+  <div dir="${x.lang==='en'?'ltr':'rtl'}" lang="${x.lang}" class="${x.lang==='en'?'ltrc':''}">
+  ${!a.acc?`<div class="warnbox"><b>${x.lang==='en'?'Note':'ملاحظة'}</b>${esc(l.noacc)}${a.note?' '+esc(a.note):''}</div>`:''}
+  <h2>${esc(a.title||m.title)}</h2><p class="small">${esc([a.authors||m.authors,a.year||m.year,a.venue||m.venue].filter(Boolean).join(' · '))}</p>
+  ${a.one?`<div class="key"><b>${l.one}</b>${esc(a.one)}</div>`:''}
+  ${a.problem?`<h3>${l.problem}</h3><p>${esc(a.problem)}</p>`:''}${a.idea?`<h3>${l.idea}</h3><p>${esc(a.idea)}</p>`:''}
+  ${a.steps.length>1?`<h3>${l.method}</h3>${fig({type:'flow',steps:a.steps})}`:''}
+  ${a.parts.length?`<h3>${l.parts}</h3>${a.parts.map(p=>`<div class="part"><b>${esc(p.p)}</b>${esc(p.w)}</div>`).join('')}`:''}
+  ${a.res.length?`<h3>${l.res}</h3>${ul(a.res)}`:''}
+  ${a.good.length||a.weak.length?`<div class="sw">${a.good.length?`<div class="good"><b>${l.good}</b>${ul(a.good)}</div>`:''}${a.weak.length?`<div class="bad"><b>${l.weak}</b>${ul(a.weak)}</div>`:''}</div>`:''}
+  ${a.terms.length?`<h3>${l.terms}</h3><dl class="terms">${a.terms.map(t=>`<dt>${esc(t.t)}</dt><dd>${esc(t.m)}</dd>`).join('')}</dl>`:''}
+  ${a.who?`<h3>${l.who}</h3><p>${esc(a.who)}</p>`:''}</div>
+  <div class="row">${sv?'<span class="btn done" aria-disabled="true">محفوظة ✓</span>':`<button class="btn pri" data-act="savepa" data-id="${x.id}">احفظ الورقة</button>`}${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">فتح الورقة</a>`:''}${S&&x.src!=='pdf'?`<button class="btn" data-act="other" data-id="${x.id}" ${jobs.an?'disabled':''}>${x.lang==='en'?'اشرحها بالعربية':'Explain in English'}</button>`:''}</div>
+  ${jobs.an?busyBox('يقرأ الورقة ويشرحها: '+jobs.an):''}${askBox(m.title)}</section>`}
+const LANGI=l=>l==='en'?'Write every text value in clear, simple English for a beginner engineering student.':'اكتب كل القيم النصية بالعربية الفصحى المبسطة جدًا لطالب هندسة مبتدئ، مع كتابة المصطلحات التقنية بالإنجليزية بين قوسين عند الحاجة.';
+const ANS='{"accessible":true,"access_note":"","title":"","authors":"","year":"","venue":"","link":"https://...","one_line":"","problem":"","idea":"","parts":[{"part":"","what_they_did":""}],"method_steps":["",""],"results":[""],"strengths":[""],"weaknesses":[""],"terms":[{"term":"","meaning":""}],"who":""}';
+const ANRULES='parts: أهم أجزاء الورقة بترتيبها (مثل المقدمة، الأعمال السابقة، النظام أو النموذج المقترح، المحاكاة أو التجارب، النتائج، الخاتمة)، ولكل جزء ماذا فعل الباحثون فيه بالتحديد مع الأرقام المهمة إن وجدت. method_steps: من 3 إلى 6 خطوات قصيرة جدًا (أقل من 6 كلمات لكل خطوة) تلخص طريقة عملهم. strengths و weaknesses: تقييم نقدي منصف ومحدد، من 3 إلى 5 لكل منهما. terms: أهم المصطلحات مع معنى بسيط. ';
+async function searchPapers(q){if(!S||jobs.ps)return;jobs.ps=true;progTxt='يجهز البحث...';PRES={q,r:[]};render(false);ctl=new AbortController();
+  try{const tools=await webTools();if(!tools.length){WEB=false;throw {code:'noweb'}}
+    const r=await S.json('ابحث في الإنترنت عن أوراق بحثية علمية منشورة تطابق طلب الطالب: «'+q+'». استخدم بحث Google (ابحث في arXiv و IEEE Xplore و MDPI و ScienceDirect و Semantic Scholar و OpenAlex). حدد لكل ورقة هل نصها الكامل متاح مجانًا (Open Access) وضع رابط النص المجاني إن وجد (مثل arXiv أو PDF الناشر المفتوح). أدرج فقط أوراقًا حقيقية ظهرت فعلًا في نتائج الأدوات، ولا تخترع عناوين أو مؤلفين أو روابط. abstract: جملتان بالعربية المبسطة. أعد JSON فقط: {"results":[{"title":"","authors":"","year":"","venue":"","doi":"","url":"","oa":"yes|no|unknown","oa_url":"","abstract":""}]} بحد أقصى 6 نتائج مرتبة حسب الصلة.',{tools,signal:ctl.signal});
+    PRES={q,r:arr(r&&r.results).map(normMeta).filter(Boolean).slice(0,8)};ls.s('pres',PRES);if(!PRES.r.length)toast('لم أجد أوراقًا مطابقة، جرّب كلمات أخرى أو بالإنجليزية.')}
+  catch(e){toast(errX(e))}
+  jobs.ps=false;soft()}
+async function analyze(meta,lang,text,fname,pdf){if(!S||jobs.an)return;jobs.an=meta?meta.title:(fname||'النص المرفوع');progTxt='يجهز...';
+  if(!(location.hash||'').startsWith('#paper'))location.hash='#papers';render(false);ctl=new AbortController();let src='web';
+  try{let r;
+    if(text||pdf){src='pdf';setProg('يقرأ Gemini النص ويكتب الشرح...');r=await S.json('أنت باحث ومعلم خبير. '+(pdf?'المرفق هو ملف PDF لورقة بحثية كاملة. ':'هذا النص الكامل لورقة بحثية:\n<<<\n'+text+'\n>>>\n')+'اشرح الورقة لطالب مبتدئ. اجعل accessible=true و link فارغًا إن لم يظهر في النص. '+ANRULES+LANGI(lang)+' أعد JSON فقط بهذا الشكل: '+ANS,{pdf,signal:ctl.signal})}
+    else{const tools=await webTools();
+      if(tools.length){r=await S.json('أنت باحث ومعلم خبير. المطلوب شرح ورقة بحثية لطالب مبتدئ. بيانات الورقة: '+JSON.stringify(meta)+'. الخطوات: 1) استخدم بحث Google وقراءة الروابط (URL context) لقراءة النص الكامل للورقة: جرّب oa_url ثم url، ثم ابحث عن نسخة مجانية قانونية (arXiv أو موقع الناشر المفتوح أو مستودع جامعي). 2) إذا قرأت النص الكامل فاجعل accessible=true. 3) إذا كانت الورقة غير متاحة مجانًا ولم تصل إلى نصها الكامل فاجعل accessible=false واكتب في access_note أنك لا تستطيع الوصول إليها، واعتمد فقط على الملخص والمعلومات المنشورة، ولا تخترع تفاصيل أو أرقامًا. '+ANRULES+LANGI(lang)+' أعد JSON فقط بهذا الشكل: '+ANS,{tools,signal:ctl.signal})}
+      else{if(!meta.abstract)throw {code:'noweb'};src='abs';setProg('يشرح من الملخص فقط...');r=await S.json('بيانات ورقة بحثية: '+JSON.stringify(meta)+'. لا تتوفر لك أدوات إنترنت ولا النص الكامل، فاجعل accessible=false واكتب في access_note أن النص الكامل غير متاح هنا والشرح من الملخص فقط. اشرح ما يمكن فهمه من الملخص لطالب مبتدئ، ولا تخترع تفاصيل أو أرقامًا غير موجودة. '+ANRULES+LANGI(lang)+' أعد JSON فقط بهذا الشكل: '+ANS,{cache:false,signal:ctl.signal})}}
+    if(!r||typeof r!=='object')throw {code:'invalid_json'};
+    const m=meta||{title:str(r.title,300)||fname||'ورقة مرفوعة',authors:r.authors,year:r.year,venue:r.venue,url:r.link,oa:'unknown'};
+    if(src==='web'&&r.accessible===false)src='abs';
+    const v=addItem('pa',{meta:m,lang,a:r,src,at:Date.now()});jobs.an=false;
+    if(!v)throw {code:'invalid_json'};
+    const sv=savedOf(v.meta.title);if(sv){const it=G.sp.find(y=>y.id===sv.id);if(it){it.raw.pa=v.id;saveLocal();W(it.id,{k:'sp',t:it.t,raw:it.raw})}}
+    if((location.hash||'').startsWith('#paper'))location.hash='#paper-'+v.id;else toast('شرح الورقة جاهز','#paper-'+v.id)}
+  catch(e){jobs.an=false;toast(errX(e));soft()}}
+const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+
+/* ---------- how it works ---------- */
+const HCH=['كيف يعمل الراوتر','كيف تعمل شبكة 5G','كيف يعمل GPS','كيف تعمل الألياف الضوئية','كيف يعمل التعلم العميق','كيف يعمل ChatGPT وClaude','كيف تعمل المكالمة الهاتفية','كيف يعمل الرادار'];
+function vHow(){const H=hows().slice().reverse();
+  return `<section class="view"><h2>كيف يعمل؟</h2><p>اكتب اسم جهاز أو تقنية أو فكرة، وسأبحث عنها في الإنترنت ثم أشرح لك طريقة عملها خطوة بخطوة مع رسم متحرك يوضح مسار العمل.</p>
+  ${S?'':keyBox}
+  ${S?`<form data-act="howf" class="row"><input name="q" class="inp" placeholder="مثلًا: كيف يعمل الهوائي الذكي Beamforming" aria-label="الموضوع" autocomplete="off"><button class="btn pri" ${jobs.how?'disabled':''}>اشرح</button></form>
+  ${jobs.how?busyBox('يجهز الشرح والرسم المتحرك: '+jobs.how):`<div class="chips">${HCH.map(c=>`<button class="btn chipq" data-act="howchip">${c}</button>`).join('')}</div>`}`:''}
+  ${H.length?`<h3>شروحاتك السابقة</h3><div class="list">${H.map(x=>`<a class="item" href="#how-${x.id}"><span class="ic">${mini({type:'flow',steps:x.st.slice(0,3).map(s=>s.l)})}</span><span><b>${esc(x.t)}</b><span>${x.st.length} خطوات · ${x.web?'من الإنترنت':'من معرفة Gemini'}</span></span><i></i></a>`).join('')}</div>`:''}</section>`}
+function vHowItem(id){const x=hows().find(y=>y.id===id);if(!x)return vHow();
+  return `<section class="view"><a class="back" href="#how">→ كيف يعمل؟</a><p class="kick"><span class="tag">${x.web?'من الإنترنت':'من معرفة Gemini'}</span>${x.cyc?'<span class="tag">عملية متكررة</span>':''}</p><h2>${esc(x.t)}</h2>${x.intro?`<p class="lead">${esc(x.intro)}</p>`:''}
+  <div class="anim" data-id="${x.id}"></div>
+  ${x.an?`<div class="ex"><b>تشبيه من الحياة</b>${esc(x.an)}</div>`:''}${x.facts.length?`<h3>معلومات مهمة</h3>${ul(x.facts)}`:''}
+  ${x.src.length?`<h3>المصادر</h3><ul class="cl">${x.src.map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t||s.u)}</a></li>`).join('')}</ul>`:''}
+  <details><summary>كل الخطوات مكتوبة</summary>${x.st.map((s,i)=>`<h3>${i+1}. ${esc(s.l)}</h3><p>${esc(s.e)}</p>`).join('')}</details>
+  ${askBox(x.t)}</section>`}
+async function genHow(t){if(!S||jobs.how)return;jobs.how=t;progTxt='يجهز...';render(false);ctl=new AbortController();
+  try{const tools=await webTools();if(!tools.length)setProg('يشرح من معرفة Gemini...');
+    const r=await S.json('اشرح لطالب مبتدئ كيف يعمل: «'+t+'». '+(tools.length?'ابحث أولًا في الإنترنت بالأدوات المتاحة واقرأ مصدرين أو ثلاثة موثوقة، واعتمد عليها، وضع روابطها الحقيقية في sources. ':'لا تتوفر أدوات إنترنت، فاعتمد على معرفتك الدقيقة واترك sources فارغة. ')+'قسّم طريقة العمل إلى خطوات متتالية واضحة (من 3 إلى 7) ستُعرض كرسم متحرك تنتقل فيه نقطة من خطوة إلى أخرى. label: اسم الخطوة من 1 إلى 4 كلمات. explain: جملتان أو ثلاث بسيطة تشرح ما يحدث في هذه الخطوة بالضبط. إذا كانت العملية حلقة تتكرر باستمرار فاجعل layout="cycle" وإلا "linear". اكتب بالعربية الفصحى المبسطة مع المصطلحات الإنجليزية بين قوسين عند الحاجة، وتأكد من صحة المعلومات. أعد JSON فقط: {"title":"","intro":"","layout":"linear","steps":[{"label":"","explain":""}],"analogy":"تشبيه من الحياة اليومية","facts":["معلومة مهمة"],"sources":[{"title":"","url":""}]}',tools.length?{tools,signal:ctl.signal}:{cache:false,signal:ctl.signal});
+    if(r.__src){const have=new Set(arr(r.sources).map(x=>x&&x.url));r.sources=arr(r.sources).filter(x=>x&&surl(x.url)).concat(r.__src.filter(x=>!have.has(x.uri)).map(x=>({title:x.title,url:x.uri}))).slice(0,6)}
+    r.topic=t;r.web=tools.length>0;r.at=Date.now();const v=addItem('how',r);jobs.how=false;if(!v)throw {code:'invalid_json'};
+    if((location.hash||'').startsWith('#how'))location.hash='#how-'+v.id;else toast('شرح «'+v.t+'» جاهز','#how-'+v.id)}
+  catch(e){jobs.how=false;toast(errX(e));soft()}}
+const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function startAnim(box,x){const n=x.st.length;let P=[],H,w,h=58;
+  if(x.cyc){const R=n<=4?92:112;H=2*R+104;w=n>6?84:98;for(let i=0;i<n;i++){const a=(-90+i*360/n)*PI/180;P.push([180+R*Math.cos(a),R+52+R*Math.sin(a)])}}
+  else{const cols=n<=3?n:3,rows=Math.ceil(n/cols),cw=360/cols;w=Math.min(108,cw-14);H=rows*108+14;for(let i=0;i<n;i++){const r=Math.floor(i/cols),c=i%cols,cc=r%2?cols-1-c:c;P.push([360-(cc+.5)*cw,62+r*108])}}
+  const E=[];for(let i=0;i<n-1;i++)E.push([i,i+1]);if(x.cyc)E.push([n-1,0]);
+  let s=E.map(([a,b])=>`<line class="flow" x1="${P[a][0].toFixed(1)}" y1="${P[a][1].toFixed(1)}" x2="${P[b][0].toFixed(1)}" y2="${P[b][1].toFixed(1)}"/>`).join('');
+  x.st.forEach((st,i)=>{const [cx,cy]=P[i];s+=`<g class="nd" data-i="${i}" tabindex="0" role="button" aria-label="الخطوة ${i+1}: ${esc(st.l)}"><rect x="${(cx-w/2).toFixed(1)}" y="${cy-h/2}" width="${w}" height="${h}" rx="12"/><circle class="nb" cx="${(cx+w/2-6).toFixed(1)}" cy="${cy-h/2+2}" r="11"/><text class="nn" x="${(cx+w/2-6).toFixed(1)}" y="${cy-h/2+6}" text-anchor="middle">${i+1}</text>${tl(cx,cy+3,wrap(st.l,Math.floor(w/7),2),'',15)}</g>`});
+  s+=`<circle class="dot" r="7" cx="${P[0][0]}" cy="${P[0][1]}" opacity="0"/>`;
+  box.innerHTML=`<svg viewBox="0 0 360 ${H}" role="img" aria-label="رسم متحرك لطريقة العمل">${s}</svg><div class="apanel"><p class="small" id="astep"></p><h3 id="alabel" style="margin-top:0"></h3><p id="aexp" style="margin:0"></p></div><div class="row" style="justify-content:center;margin-bottom:0"><button class="btn" data-a="prev">السابق</button><button class="btn pri" data-a="play"></button><button class="btn" data-a="next">التالي</button></div>`;
+  const svg=box.querySelector('svg'),nodes=[...svg.querySelectorAll('.nd')],dot=svg.querySelector('.dot'),pb=box.querySelector('[data-a=play]');
+  let cur=0,playing=!RM,phase='hold',t0=performance.now(),from=0,to=0;
+  const set=i=>{cur=i;nodes.forEach((g,k)=>{g.classList.toggle('on',k===i);g.classList.toggle('done',x.cyc?false:k<i)});box.querySelector('#astep').textContent='الخطوة '+(i+1)+' من '+n;box.querySelector('#alabel').textContent=x.st[i].l;box.querySelector('#aexp').textContent=x.st[i].e};
+  const upd=()=>{pb.textContent=playing?'إيقاف مؤقت':'تشغيل'};
+  const go=i=>{phase='hold';dot.setAttribute('opacity','0');set((i+n)%n);t0=performance.now()};
+  set(0);upd();
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),g=e.target.closest('.nd');if(b){const a=b.dataset.a;if(a==='play'){playing=!playing;t0=performance.now();upd()}else{playing=false;upd();go(cur+(a==='next'?1:-1))}}else if(g){playing=false;upd();go(+g.dataset.i)}});
+  box.addEventListener('keydown',e=>{const g=e.target.closest('.nd');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();playing=false;upd();go(+g.dataset.i)}});
+  const tick=now=>{if(!document.body.contains(box))return;if(playing){const dt=now-t0;
+      if(phase==='hold'&&dt>3200){from=cur;to=cur+1;if(to>=n){to=0;if(!x.cyc){go(0);requestAnimationFrame(tick);return}}phase='move';t0=now}
+      else if(phase==='move'){const k=Math.min(1,dt/1100),e2=k<.5?2*k*k:1-((-2*k+2)**2)/2;dot.setAttribute('opacity','1');dot.setAttribute('cx',(P[from][0]+(P[to][0]-P[from][0])*e2).toFixed(1));dot.setAttribute('cy',(P[from][1]+(P[to][1]-P[from][1])*e2).toFixed(1));if(k>=1){go(to)}}}
+    requestAnimationFrame(tick)};
+  requestAnimationFrame(tick)}
+
+/* ---------- settings: Gemini key + backup ---------- */
+let setMsg='',MODELS=ls.g('gmodels',[]);
+function vSettings(){const opt=(sel)=>MODELS.map(m=>`<option ${m===sel?'selected':''}>${esc(m)}</option>`).join('');
+  return `<section class="view"><h2>الإعدادات</h2>
+  <h3>مفتاح Gemini</h3><p>التطبيق يعمل بـ Gemini من Google فقط. احصل على مفتاح مجاني:</p>
+  <ol class="cl"><li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وسجّل الدخول بحساب Google.</li><li>اضغط Create API key وانسخ المفتاح.</li><li>الصقه هنا واضغط «حفظ واختبار».</li></ol>
+  <form data-act="savekey"><div class="row"><input name="k" class="inp" type="password" value="${esc(CFG.key)}" placeholder="AIza..." aria-label="مفتاح Gemini" autocomplete="off" dir="ltr"><button class="btn pri">حفظ واختبار</button></div></form>
+  ${setMsg?`<div class="ex" aria-live="polite">${esc(setMsg)}</div>`:''}
+  ${MODELS.length?`<h3>النماذج</h3><div class="row"><label class="small" style="flex:1 1 220px">للشرح والدروس<select class="inp" data-m="main">${opt(CFG.main)}</select></label><label class="small" style="flex:1 1 220px">للبحث في Google<select class="inp" data-m="search">${opt(CFG.search)}</select></label></div><p class="small">في الخطة المجانية يتوفر البحث في Google مع gemini-2.5-flash (حتى 500 طلب يوميًا).</p>`:''}
+  <p class="small">يُحفظ المفتاح في هذا الجهاز فقط ويُرسل إلى Google مباشرة. في الخطة المجانية قد تستخدم Google ما ترسله لتحسين منتجاتها، فلا ترسل معلومات خاصة.</p>
+  <h3>النسخة الاحتياطية</h3><p>كل المحتوى الجديد وتقدمك والأوراق المحفوظة مخزنة في هذا المتصفح. احفظ نسخة احتياطية من وقت لآخر.</p>
+  <div class="row"><button class="btn" data-act="export">تنزيل نسخة احتياطية</button><label class="btn">استيراد نسخة<input type="file" id="impf" accept="application/json,.json" hidden></label>${CFG.key?'<button class="btn danger" data-act="delkey">حذف المفتاح</button>':''}</div></section>`}
+async function saveKey(k){CFG.key=k;setMsg='يختبر المفتاح...';render(false);
+  try{const r=await fetch(GURL+'models?pageSize=200',{headers:{'x-goog-api-key':k}});const j=await r.json().catch(()=>null);if(!r.ok)throw gemErr(r.status,j&&j.error&&j.error.message);
+    MODELS=arr(j&&j.models).filter(m=>arr(m.supportedGenerationMethods).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,'')).filter(n=>/^gemini-/.test(n)&&!/(tts|image|live|audio|embedding|robotics|transcribe|translate|computer)/.test(n));
+    const ver=n=>{const m=n.match(/^gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
+    const flash=MODELS.filter(n=>/^gemini-[\d.]+-flash$/.test(n)).sort((a,b)=>ver(b)-ver(a));
+    CFG.main=MODELS.includes(CFG.main)?CFG.main:(flash[0]||MODELS.find(n=>/flash/.test(n))||MODELS[0]||'gemini-2.5-flash');
+    CFG.search=MODELS.includes(CFG.search)?CFG.search:(MODELS.includes('gemini-2.5-flash')?'gemini-2.5-flash':CFG.main);
+    ls.s('gmodels',MODELS);ls.s('gem',CFG);makeS();setMsg='تم. المفتاح يعمل، والنموذج المستخدم: \u2066'+CFG.main+'\u2069.'}
+  catch(e){const c=e&&e.code;
+    setMsg=c==='bad_key'?'Google رفض المفتاح. تأكد أنك نسخته كاملًا دون مسافات، وأنه من صفحة aistudio.google.com/apikey.':
+      c==='rate_limited'?'المفتاح صحيح لكنك وصلت إلى الحد المؤقت. انتظر دقيقة ثم جرّب.':
+      c==='upstream'||c==='model'?'رد Google بخطأ: '+String(e.message||e.status||'').slice(0,300):
+      'الصفحة لا تستطيع الاتصال بخوادم Google. السبب غالبًا أنك فتحت الملف داخل تطبيق Claude أو داخل عارض ملفات يمنع الاتصال. افتح الملف في متصفح Chrome، أو من رابط GitHub Pages، ثم جرّب مرة أخرى.';
+    if(c==='bad_key')CFG.key=k}
+  render(false)}
+document.addEventListener('change',async e=>{const t=e.target;if(t.matches('select[data-m]')){CFG[t.dataset.m]=t.value;ls.s('gem',CFG)}
+  else if(t.id==='impf'&&t.files&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d||d.app!=='mawja')throw 0;for(const k of KINDS){const have=new Set(G[k].map(x=>x.id));arr(d.gen&&d.gen[k]).forEach(x=>{if(x&&x.id&&x.raw&&!have.has(x.id)&&NORM[k](x.raw,x.id))G[k].push(x)})}
+      if(d.prog){prog.got=[...new Set([...prog.got,...arr(d.prog.got)])];prog.read=[...new Set([...prog.read,...arr(d.prog.read)])];prog.visits=[...new Set([...prog.visits,...arr(d.prog.visits)])].sort((a,b)=>a-b)}touch();toast('تم استيراد النسخة الاحتياطية')}catch(er){toast('الملف ليس نسخة احتياطية صالحة لهذا التطبيق.')}}});
+
+/* ---------- research events ---------- */
+app.addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='plang'){plang=b.dataset.l;ls.s('plang',plang);render(false)}
+  else if(a==='export'){const data=JSON.stringify({app:'mawja',v:1,at:new Date().toISOString(),prog,gen:G}),nm='mawja-backup-'+new Date().toISOString().slice(0,10)+'.json';if(window.AndroidBridge&&typeof window.AndroidBridge.saveFile==='function'){window.AndroidBridge.saveFile(nm,data);return}const blob=new Blob([data],{type:'application/json'});const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='mawja-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+  else if(a==='delkey'){CFG={key:'',main:CFG.main,search:CFG.search};ls.s('gem',CFG);makeS();setMsg='حُذف المفتاح من هذا الجهاز.';render(false)}
+  else if(a==='stop'){if(ctl)ctl.abort()}
+  else if(a==='an'){const m=b.dataset.from==='s'?sps()[+b.dataset.i].meta:PRES.r[+b.dataset.i];if(m)analyze(m,plang)}
+  else if(a==='other'){const x=pas().find(y=>y.id===b.dataset.id);if(x)analyze(x.meta,x.lang==='en'?'ar':'en')}
+  else if(a==='save'){const m=PRES.r[+b.dataset.i];if(m&&!savedOf(m.title)){const pa=lastPA(m.title);addItem('sp',{meta:m,pa:pa?pa.id:'',at:Date.now()});render(false);toast('حُفظت الورقة','#saved')}}
+  else if(a==='savepa'){const x=pas().find(y=>y.id===b.dataset.id);if(x&&!savedOf(x.meta.title)){addItem('sp',{meta:x.meta,pa:x.id,at:Date.now()});render(false);toast('حُفظت الورقة','#saved')}}
+  else if(a==='del'){delConf=b.dataset.id;render(false)}
+  else if(a==='delno'){delConf=null;render(false)}
+  else if(a==='delok'){delItem('sp',b.dataset.id);delConf=null;render(false);toast('حُذفت الورقة من المحفوظة')}
+  else if(a==='howchip'){genHow(b.textContent)}
+  else if(a==='pdfgo'){const f=document.getElementById('pdff'),ta=document.getElementById('ptxt');const file=f&&f.files&&f.files[0];let txt=ta?ta.value.trim():'';
+    if(file){if(file.size>15e6){toast('الملف أكبر من 15 ميغابايت.');return}let d;try{d=await b64(file)}catch(er){toast('تعذرت قراءة الملف.');return}analyze(null,plang,'',file.name.replace(/\.pdf$/i,''),d);return}
+    if(txt.length<80){toast('اختر ملف PDF أو الصق نص الورقة أولًا.');return}
+    analyze(null,plang,txt.slice(0,80000),'')}});
+app.addEventListener('submit',e=>{const f=e.target,a=f.dataset.act;if(a==='savekey'){e.preventDefault();const k=f.k.value.replace(/[\s"'\u200e\u200f]/g,'');if(k)saveKey(k);return}if(a!=='psearch'&&a!=='howf')return;e.preventDefault();const q=f.q.value.trim().slice(0,200);if(!q)return;if(a==='psearch')searchPapers(q);else genHow(q)});
+
+window.addEventListener('hashchange',()=>render());
+render(false);
+
+makeS();soft();
+}
+
+</script>
+</body>
+</html>
