@@ -301,26 +301,37 @@ const GURL='https://generativelanguage.googleapis.com/v1beta/';
 let CFG=ls.g('gem',{key:'',main:'',search:''});
 let S=null,streamBusy=false;
 function gemErr(status,msg){msg=String(msg||'');if(status===400&&/api key/i.test(msg))return {code:'bad_key',message:msg};if(status===401||status===403)return {code:'bad_key',message:msg};if(status===429)return {code:'rate_limited',message:msg};if(status===404)return {code:'model',message:msg};return {code:'upstream',status,message:msg}}
-async function gem(prompt,o={}){if(!CFG.key)throw {code:'nokey'};
-  const model=(o.tools?CFG.search:CFG.main)||CFG.main||'gemini-2.5-flash';
+const mver=n=>{const m=String(n).match(/^gemini-(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
+function cands(kind){const L=arr(ls.g('gmodels',[]));
+  const good=L.filter(n=>/flash|pro/.test(n)).sort((a,b)=>{const lite=x=>/lite/.test(x)?1:0,pre=x=>/preview|exp/.test(x)?1:0,pro=x=>/pro/.test(x)?1:0;return pre(a)-pre(b)||pro(a)-pro(b)||lite(a)-lite(b)||mver(b)-mver(a)});
+  const first=kind==='search'?[CFG.search,CFG.main]:[CFG.main];
+  const out=[];for(const n of [...first,...good,...(L.length?[]:['gemini-2.5-flash','gemini-2.0-flash'])])if(n&&!out.includes(n))out.push(n);return out.slice(0,7)}
+function skippable(st,msg,tools){msg=String(msg||'');if(st===404)return true;if(st===429&&/limit:\s*0|free.?tier|not available/i.test(msg))return true;if(st===400&&/(not (supported|available|found|enabled))|unsupported|deprecat|no longer/i.test(msg))return true;if(st===403&&/(model|not have access|permission)/i.test(msg)&&!/api key/i.test(msg))return true;if(tools&&st===400)return true;return false}
+async function gem1(model,prompt,o){
   const parts=[];if(o.pdf)parts.push({inline_data:{mime_type:'application/pdf',data:o.pdf}});parts.push({text:prompt});
   const body={contents:[{role:'user',parts}],generationConfig:{temperature:0.6}};
   if(o.tools)body.tools=[{google_search:{}},{url_context:{}}];else if(o.json)body.generationConfig.responseMimeType='application/json';
   let r;try{r=await fetch(GURL+'models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':CFG.key},body:JSON.stringify(body),signal:o.signal})}
   catch(e){throw e&&e.name==='AbortError'?{code:'cancelled'}:{code:'network'}}
   let j=null;try{j=await r.json()}catch(e){}
-  if(!r.ok){const er=gemErr(r.status,j&&j.error&&j.error.message);if(o.tools&&er.code==='upstream')er.code='search_failed';throw er}
+  if(!r.ok){const msg=j&&j.error&&j.error.message;if(skippable(r.status,msg,o.tools))throw {code:'skip',status:r.status,message:msg};throw gemErr(r.status,msg)}
   const c=j&&j.candidates&&j.candidates[0];
   const text=c&&c.content&&Array.isArray(c.content.parts)?c.content.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join(''):'';
   if(!text)throw {code:(j&&j.promptFeedback&&j.promptFeedback.blockReason)||(c&&c.finishReason==='SAFETY')?'refused':'empty'};
   const gm=c.groundingMetadata,sources=arr(gm&&gm.groundingChunks).map(g=>g&&g.web).filter(Boolean).map(w=>({title:str(w.title,160),uri:surl(w.uri)})).filter(x=>x.uri);
   return {text,sources}}
+async function gem(prompt,o={}){if(!CFG.key)throw {code:'nokey'};const kind=o.tools?'search':'main';let last=null;
+  if(o.tools&&!o.force&&(CFG.nowebUntil||0)>Date.now())throw {code:'search_failed'};
+  for(const m of cands(kind)){try{const r=await gem1(m,prompt,o);if(CFG[kind]!==m||(o.tools&&CFG.nowebUntil)){CFG[kind]=m;if(o.tools)CFG.nowebUntil=0;ls.s('gem',CFG)}return r}
+    catch(e){if(e&&e.code==='skip'){last=e;continue}throw e}}
+  if(o.tools){CFG.nowebUntil=Date.now()+6*36e5;ls.s('gem',CFG);throw {code:'search_failed',message:last&&last.message}}
+  throw {code:'model',message:last&&last.message}}
 function parseJSON(t){t=String(t).trim();try{return JSON.parse(t)}catch(e){}const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch(e){}}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('json')}
 function makeS(){if(!CFG.key){S=null;document.body.classList.remove('has-ai');return}
   S=async(prompt,opts={})=>{const r=await gem(prompt,{signal:opts.signal});if(opts.onText)opts.onText({text:r.text});return {text:r.text}};
   S.json=async(prompt,opts={})=>{const r=await gem(prompt,{json:true,tools:!!(opts.tools&&opts.tools.length),pdf:opts.pdf,signal:opts.signal});let v;try{v=parseJSON(r.text)}catch(e){throw {code:'invalid_json'}}if(!v||typeof v!=='object'||Array.isArray(v))throw {code:'invalid_json'};if(r.sources.length)v.__src=r.sources;return v};
   document.body.classList.add('has-ai')}const jobs={f:false,telecom:false,ai:false,qa:false};let lastAsk='';
-const errMsg=e=>{const c=e&&e.code;return c==='nokey'?'أضف مفتاح Gemini أولًا من صفحة الإعدادات.':c==='bad_key'?'مفتاح Gemini غير صحيح أو غير مفعّل. راجعه في الإعدادات.':c==='rate_limited'?'وصلت إلى حد الاستخدام المجاني المؤقت في Gemini، حاول بعد دقيقة أو غدًا.':c==='model'?'النموذج المختار غير متاح لمفتاحك. اضغط «حفظ واختبار» في الإعدادات لاختيار نموذج متاح.':c==='network'?'لا يوجد اتصال بالإنترنت.':c==='refused'?'رفض Gemini هذا الطلب، جرّب صياغة أخرى.':c==='search_failed'?'تعذر البحث في Google الآن، حاول مرة أخرى.':'تعذر الحصول على إجابة الآن، حاول مرة أخرى.'};
+const errMsg=e=>{const c=e&&e.code;return c==='nokey'?'أضف مفتاح Gemini أولًا من صفحة الإعدادات.':c==='bad_key'?'مفتاح Gemini غير صحيح أو غير مفعّل. راجعه في الإعدادات.':c==='rate_limited'?'وصلت إلى حد الاستخدام المجاني المؤقت في Gemini، حاول بعد دقيقة أو غدًا.':c==='model'?'لا يوجد نموذج Gemini متاح لمفتاحك الآن. رسالة Google: '+String(e.message||'').slice(0,200):c==='network'?'لا يوجد اتصال بالإنترنت.':c==='refused'?'رفض Gemini هذا الطلب، جرّب صياغة أخرى.':c==='search_failed'?'البحث في Google غير متاح لمفتاحك المجاني حاليًا. يمكنك رفع ملف PDF للورقة لشرحها.':'تعذر الحصول على إجابة الآن، حاول مرة أخرى.'};
 const TEACH='أنت معلم صبور يشرح لطالب عربي مبتدئ في هندسة الاتصالات والذكاء الاصطناعي. اكتب بالعربية الفصحى البسيطة جدًا، وتأكد من صحة المعلومات والأرقام علميًا. ';
 const BASE=TEACH+'اكتب بفقرات قصيرة مع مثال من الحياة اليومية، دون رموز Markdown، وفي حدود 180 كلمة. ';
 const DG='حقل diagram رسم توضيحي، اختر الشكل الأنسب للفكرة: {"type":"lib","key":"..."} حيث key واحد من: '+Object.entries(LIB).map(([k,v])=>k+' ('+v+')').join('، ')+'؛ أو {"type":"flow","steps":["..."]} لخطوات أو مراحل متتالية (2 إلى 6 خطوات)؛ أو {"type":"compare","left":{"title":"","points":[""]},"right":{"title":"","points":[""]}} للمقارنة بين شيئين (2 إلى 4 نقاط لكل جانب)؛ أو {"type":"bars","unit":"","items":[{"label":"","value":0}]} لمقارنة أرقام حقيقية صحيحة (2 إلى 6 عناصر)؛ أو {"type":"tree","root":"","children":[""]} لتقسيم مفهوم إلى أنواع (2 إلى 4). نصوص الرسم قصيرة جدًا، أقل من 6 كلمات. ';
@@ -488,8 +499,8 @@ async function analyze(meta,lang,text,fname,pdf){if(!S||jobs.an)return;jobs.an=m
   try{let r;
     if(text||pdf){src='pdf';setProg('يقرأ Gemini النص ويكتب الشرح...');r=await S.json('أنت باحث ومعلم خبير. '+(pdf?'المرفق هو ملف PDF لورقة بحثية كاملة. ':'هذا النص الكامل لورقة بحثية:\n<<<\n'+text+'\n>>>\n')+'اشرح الورقة لطالب مبتدئ. اجعل accessible=true و link فارغًا إن لم يظهر في النص. '+ANRULES+LANGI(lang)+' أعد JSON فقط بهذا الشكل: '+ANS,{pdf,signal:ctl.signal})}
     else{const tools=await webTools();
-      if(tools.length){r=await S.json('أنت باحث ومعلم خبير. المطلوب شرح ورقة بحثية لطالب مبتدئ. بيانات الورقة: '+JSON.stringify(meta)+'. الخطوات: 1) استخدم بحث Google وقراءة الروابط (URL context) لقراءة النص الكامل للورقة: جرّب oa_url ثم url، ثم ابحث عن نسخة مجانية قانونية (arXiv أو موقع الناشر المفتوح أو مستودع جامعي). 2) إذا قرأت النص الكامل فاجعل accessible=true. 3) إذا كانت الورقة غير متاحة مجانًا ولم تصل إلى نصها الكامل فاجعل accessible=false واكتب في access_note أنك لا تستطيع الوصول إليها، واعتمد فقط على الملخص والمعلومات المنشورة، ولا تخترع تفاصيل أو أرقامًا. '+ANRULES+LANGI(lang)+' أعد JSON فقط بهذا الشكل: '+ANS,{tools,signal:ctl.signal})}
-      else{if(!meta.abstract)throw {code:'noweb'};src='abs';setProg('يشرح من الملخص فقط...');r=await S.json('بيانات ورقة بحثية: '+JSON.stringify(meta)+'. لا تتوفر لك أدوات إنترنت ولا النص الكامل، فاجعل accessible=false واكتب في access_note أن النص الكامل غير متاح هنا والشرح من الملخص فقط. اشرح ما يمكن فهمه من الملخص لطالب مبتدئ، ولا تخترع تفاصيل أو أرقامًا غير موجودة. '+ANRULES+LANGI(lang)+' أعد JSON فقط بهذا الشكل: '+ANS,{cache:false,signal:ctl.signal})}}
+      let useWeb=tools.length>0;if(useWeb){try{r=await S.json('أنت باحث ومعلم خبير. المطلوب شرح ورقة بحثية لطالب مبتدئ. بيانات الورقة: '+JSON.stringify(meta)+'. الخطوات: 1) استخدم بحث Google وقراءة الروابط (URL context) لقراءة النص الكامل للورقة: جرّب oa_url ثم url، ثم ابحث عن نسخة مجانية قانونية (arXiv أو موقع الناشر المفتوح أو مستودع جامعي). 2) إذا قرأت النص الكامل فاجعل accessible=true. 3) إذا كانت الورقة غير متاحة مجانًا ولم تصل إلى نصها الكامل فاجعل accessible=false واكتب في access_note أنك لا تستطيع الوصول إليها، واعتمد فقط على الملخص والمعلومات المنشورة، ولا تخترع تفاصيل أو أرقامًا. '+ANRULES+LANGI(lang)+' أعد JSON فقط بهذا الشكل: '+ANS,{tools,signal:ctl.signal})}catch(e){if(e&&e.code==='search_failed')useWeb=false;else throw e}}
+      if(!useWeb){if(!meta.abstract)throw {code:'noweb'};src='abs';setProg('يشرح من الملخص فقط...');r=await S.json('بيانات ورقة بحثية: '+JSON.stringify(meta)+'. لا تتوفر لك أدوات إنترنت ولا النص الكامل، فاجعل accessible=false واكتب في access_note أن النص الكامل غير متاح هنا والشرح من الملخص فقط. اشرح ما يمكن فهمه من الملخص لطالب مبتدئ، ولا تخترع تفاصيل أو أرقامًا غير موجودة. '+ANRULES+LANGI(lang)+' أعد JSON فقط بهذا الشكل: '+ANS,{cache:false,signal:ctl.signal})}}
     if(!r||typeof r!=='object')throw {code:'invalid_json'};
     const m=meta||{title:str(r.title,300)||fname||'ورقة مرفوعة',authors:r.authors,year:r.year,venue:r.venue,url:r.link,oa:'unknown'};
     if(src==='web'&&r.accessible===false)src='abs';
@@ -517,9 +528,9 @@ function vHowItem(id){const x=hows().find(y=>y.id===id);if(!x)return vHow();
   ${askBox(x.t)}</section>`}
 async function genHow(t){if(!S||jobs.how)return;jobs.how=t;progTxt='يجهز...';render(false);ctl=new AbortController();
   try{const tools=await webTools();if(!tools.length)setProg('يشرح من معرفة Gemini...');
-    const r=await S.json('اشرح لطالب مبتدئ كيف يعمل: «'+t+'». '+(tools.length?'ابحث أولًا في الإنترنت بالأدوات المتاحة واقرأ مصدرين أو ثلاثة موثوقة، واعتمد عليها، وضع روابطها الحقيقية في sources. ':'لا تتوفر أدوات إنترنت، فاعتمد على معرفتك الدقيقة واترك sources فارغة. ')+'قسّم طريقة العمل إلى خطوات متتالية واضحة (من 3 إلى 7) ستُعرض كرسم متحرك تنتقل فيه نقطة من خطوة إلى أخرى. label: اسم الخطوة من 1 إلى 4 كلمات. explain: جملتان أو ثلاث بسيطة تشرح ما يحدث في هذه الخطوة بالضبط. إذا كانت العملية حلقة تتكرر باستمرار فاجعل layout="cycle" وإلا "linear". اكتب بالعربية الفصحى المبسطة مع المصطلحات الإنجليزية بين قوسين عند الحاجة، وتأكد من صحة المعلومات. أعد JSON فقط: {"title":"","intro":"","layout":"linear","steps":[{"label":"","explain":""}],"analogy":"تشبيه من الحياة اليومية","facts":["معلومة مهمة"],"sources":[{"title":"","url":""}]}',tools.length?{tools,signal:ctl.signal}:{cache:false,signal:ctl.signal});
+    const HP=web=>'اشرح لطالب مبتدئ كيف يعمل: «'+t+'». '+(web?'ابحث أولًا في الإنترنت بالأدوات المتاحة واقرأ مصدرين أو ثلاثة موثوقة، واعتمد عليها، وضع روابطها الحقيقية في sources. ':'لا تتوفر أدوات إنترنت، فاعتمد على معرفتك الدقيقة واترك sources فارغة. ')+'قسّم طريقة العمل إلى خطوات متتالية واضحة (من 3 إلى 7) ستُعرض كرسم متحرك تنتقل فيه نقطة من خطوة إلى أخرى. label: اسم الخطوة من 1 إلى 4 كلمات. explain: جملتان أو ثلاث بسيطة تشرح ما يحدث في هذه الخطوة بالضبط. إذا كانت العملية حلقة تتكرر باستمرار فاجعل layout="cycle" وإلا "linear". اكتب بالعربية الفصحى المبسطة مع المصطلحات الإنجليزية بين قوسين عند الحاجة، وتأكد من صحة المعلومات. أعد JSON فقط: {"title":"","intro":"","layout":"linear","steps":[{"label":"","explain":""}],"analogy":"تشبيه من الحياة اليومية","facts":["معلومة مهمة"],"sources":[{"title":"","url":""}]}';let web=tools.length>0,r;if(web){try{r=await S.json(HP(true),{tools,signal:ctl.signal})}catch(e){if(e&&e.code==='search_failed'){web=false;setProg('البحث في Google غير متاح، يشرح من معرفة Gemini...')}else throw e}}if(!web)r=await S.json(HP(false),{signal:ctl.signal});
     if(r.__src){const have=new Set(arr(r.sources).map(x=>x&&x.url));r.sources=arr(r.sources).filter(x=>x&&surl(x.url)).concat(r.__src.filter(x=>!have.has(x.uri)).map(x=>({title:x.title,url:x.uri}))).slice(0,6)}
-    r.topic=t;r.web=tools.length>0;r.at=Date.now();const v=addItem('how',r);jobs.how=false;if(!v)throw {code:'invalid_json'};
+    r.topic=t;r.web=web;r.at=Date.now();const v=addItem('how',r);jobs.how=false;if(!v)throw {code:'invalid_json'};
     if((location.hash||'').startsWith('#how'))location.hash='#how-'+v.id;else toast('شرح «'+v.t+'» جاهز','#how-'+v.id)}
   catch(e){jobs.how=false;toast(errX(e));soft()}}
 const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -564,11 +575,13 @@ async function saveKey(k){CFG.key=k;setMsg='يختبر المفتاح...';render
     const flash=MODELS.filter(n=>/^gemini-[\d.]+-flash$/.test(n)).sort((a,b)=>ver(b)-ver(a));
     CFG.main=MODELS.includes(CFG.main)?CFG.main:(flash[0]||MODELS.find(n=>/flash/.test(n))||MODELS[0]||'gemini-2.5-flash');
     CFG.search=MODELS.includes(CFG.search)?CFG.search:(MODELS.includes('gemini-2.5-flash')?'gemini-2.5-flash':CFG.main);
-    ls.s('gmodels',MODELS);ls.s('gem',CFG);makeS();setMsg='تم. المفتاح يعمل، والنموذج المستخدم: \u2066'+CFG.main+'\u2069.'}
+    ls.s('gmodels',MODELS);ls.s('gem',CFG);makeS();setMsg='المفتاح صحيح. يجرب النماذج المتاحة...';render(false);
+    await gem('أجب بكلمة واحدة: تم',{});let web=true;try{await gem('ما اسم عاصمة العراق؟ أجب بكلمة.',{tools:true,force:true})}catch(e){if(e&&e.code==='search_failed')web=false;else throw e}
+    setMsg='تم. المفتاح يعمل، ونموذج الشرح: \u2066'+CFG.main+'\u2069. '+(web?'البحث في Google يعمل (\u2066'+CFG.search+'\u2069).':'البحث في Google غير متاح لمفتاحك المجاني، فستعمل صفحتا البحوث وكيف يعمل بدونه (رفع PDF، والشرح من معرفة Gemini).')}
   catch(e){const c=e&&e.code;
     setMsg=c==='bad_key'?'Google رفض المفتاح. تأكد أنك نسخته كاملًا دون مسافات، وأنه من صفحة aistudio.google.com/apikey.':
       c==='rate_limited'?'المفتاح صحيح لكنك وصلت إلى الحد المؤقت. انتظر دقيقة ثم جرّب.':
-      c==='upstream'||c==='model'?'رد Google بخطأ: '+String(e.message||e.status||'').slice(0,300):
+      c==='model'?errMsg(e):c==='upstream'?'رد Google بخطأ: '+String(e.message||e.status||'').slice(0,300):
       'الصفحة لا تستطيع الاتصال بخوادم Google. السبب غالبًا أنك فتحت الملف داخل تطبيق Claude أو داخل عارض ملفات يمنع الاتصال. افتح الملف في متصفح Chrome، أو من رابط GitHub Pages، ثم جرّب مرة أخرى.';
     if(c==='bad_key')CFG.key=k}
   render(false)}
